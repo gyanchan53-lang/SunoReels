@@ -1,0 +1,984 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SunoReels</title>
+<meta name="claude:search" content="Free, ad-free movie recap video editor. Add your own video clips, trim them, write commentary captions, add a narration audio file, preview and export a video. Includes a fair use self-check.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins&family=Anton&family=Bebas+Neue&family=Oswald&family=Montserrat&family=Roboto+Slab&family=Playfair+Display&family=Lobster&family=Pacifico&family=Dancing+Script&family=Caveat&family=Permanent+Marker&family=Bangers&family=Luckiest+Guy&family=Righteous&family=Monoton&family=Press+Start+2P&family=Creepster&family=Orbitron&family=Abril+Fatface&family=Teko&family=Baloo+2&family=Kalam&family=Yatra+One&family=Rozha+One&family=Hind&family=Noto+Nastaliq+Urdu&family=Noto+Sans+Myanmar&family=Noto+Serif+Myanmar&family=Padauk&display=swap">
+<style>
+/* one column: monitor, clips, sound, check, export */
+:root{--bg:#eef1f4;--card:#fff;--fg:#17202a;--mut:#5b6876;--line:#cfd6de;--acc:#0b6e69;--on:#fff;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10161c;--card:#1a232c;--fg:#e8edf2;--mut:#9aa8b6;--line:#2f3b47;--acc:#4cc2b8;--on:#06201e;--warn:#f0b357;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10161c;--card:#1a232c;--fg:#e8edf2;--mut:#9aa8b6;--line:#2f3b47;--acc:#4cc2b8;--on:#06201e;--warn:#f0b357;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0}p{margin:0;color:var(--mut)}
+section,li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;min-width:0}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+canvas{display:block;max-width:100%;max-height:60vh;margin:auto;background:#000;border-radius:8px}
+video.src{width:100%;max-height:200px;background:#000}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.file,select{font:inherit;padding:9px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.go{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within,:focus-visible{outline:2px solid var(--acc)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);text-decoration:none;font-weight:600}nav span{display:block;font-weight:400;font-size:13px;color:var(--mut)}input[type=text]{flex:1;min-width:140px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}summary{cursor:pointer;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}details section{margin-top:10px}section a{color:var(--acc)}#key{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}input[type=number]{width:80px}input[type=number],textarea{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+textarea{width:100%;box-sizing:border-box}input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+.warn{color:var(--warn)}
+/* glass layer: built from theme colours, so every theme works */
+[hidden]{display:none!important}body{margin:0}
+html{background:var(--bg)}
+body{min-height:100vh;background:radial-gradient(60% 40% at 10% 5%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 70%),radial-gradient(70% 45% at 95% 40%,color-mix(in srgb,#7c5cff 30%,transparent),transparent 70%),radial-gradient(60% 40% at 20% 95%,color-mix(in srgb,#ff5fa2 22%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+section,li,summary,nav a{background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid color-mix(in srgb,var(--fg) 14%,transparent);border-radius:20px;box-shadow:0 8px 28px #0003,inset 0 1px 0 #ffffff26}
+section,li{padding:16px}summary{padding:15px 16px}nav a{padding:14px}
+header h1{font-size:30px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:16px}
+button,.file,select{border-radius:14px;background:color-mix(in srgb,var(--fg) 8%,transparent);border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);transition:transform .12s}
+select option{background:var(--bg);color:var(--fg)}
+button:active,.file:active,nav a:active{transform:scale(.97)}
+.go{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 80%,var(--on)));color:var(--on);border-color:transparent;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 40%,transparent)}
+textarea,input[type=text],input[type=number],#key{border-radius:14px;background:color-mix(in srgb,var(--bg) 55%,transparent);border-color:color-mix(in srgb,var(--fg) 16%,transparent)}
+canvas,video.src{border-radius:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.art{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:8px}
+h2 .art,summary .art{display:inline-block;width:56px;height:36px;border-radius:9px;margin:0 10px 0 0;vertical-align:middle}
+#bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}#bar button{flex:0 0 auto;min-width:76px;font-size:12px}#bar span{display:block;font-size:20px}#bar [aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#tl{position:relative;display:flex;height:34px;gap:2px;overflow:hidden;border-radius:8px}#tl div{background:#4a63b5;color:#fff;font-size:11px;padding:8px 4px;overflow:hidden;white-space:nowrap;min-width:0}#tl i{position:absolute;top:0;bottom:0;width:2px;left:0;background:var(--fg)}
+input[type=color]{vertical-align:middle}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#steps button{display:grid;justify-items:center;gap:2px;padding:8px 4px;font-size:13px}#steps .art{width:100%;max-width:90px;margin:0;border-radius:9px}
+#steps [aria-current=step]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.step{display:grid;gap:14px;min-width:0}.hint{font-weight:600;color:var(--fg)}
+#cv{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.how{list-style:decimal;padding-left:22px;display:block}.how li{display:list-item;background:none;border:0;box-shadow:none;backdrop-filter:none;padding:3px 0}details summary{margin-bottom:6px}
+.upload{display:grid;justify-items:center;gap:8px;cursor:pointer;padding:8px;border:2px dashed var(--acc);border-radius:18px}.upload .art{margin:0}.upload:active{transform:scale(.98)}
+</style>
+<main>
+<header><h1>SunoReels</h1><p>No ads. Videos stay on your device unless you tap an Auto script or Transcribe button, which sends that file to Google.</p></header>
+<details id="settings"><summary>⚙️ Settings</summary>
+<section><h2>Theme</h2><div class="row"><select id="ui" aria-label="Theme"><option value="auto">Auto</option><option value="black">Black</option><option value="white">White</option><option value="custom">Custom</option></select>
+ <span id="custom" class="row" hidden><label>Background <input id="cbg" type="color" value="#1b1035"></label><label>Buttons <input id="cacc" type="color" value="#ff8a3d"></label></span></div></section>
+<section id="google"><h2>Google AI key</h2><p>Create a key in Google AI Studio (aistudio.google.com). What you send goes to Google, and usage may be charged to your key. Don't share the key.</p>
+ <input id="key" type="password" autocomplete="off" aria-label="Google API key" placeholder="Paste API key"><label class="row"><input id="keep" type="checkbox"> Is phone par API key yaad rakhein</label><p>Sirf apne phone par on karein.</p></section>
+<section><h2>Project</h2><label class="row"><input id="auto_save" type="checkbox" checked> Project apne aap save karein</label><p id="pnote"></p><button id="wipe">Saved project mitayein</button></section>
+<section id="langbox"><h2>Language</h2><label>App language <select id="uilang"></select></label><p>Other languages are translated by Google AI with your key. Choosing one also sets the script and voice language. Some languages may not have AI voice.</p><p id="langnote" role="status"></p></section>
+<section id="account"><h2>Google login</h2><p id="who"></p><div id="gbtn"></div><button id="logout" hidden>Logout</button></section>
+<section><h2>Privacy Policy</h2><details><summary>पढ़ें</summary><ol class="how"><li>आपकी वीडियो, photo, audio, project और सेटिंग इसी डिवाइस के browser में save होती हैं। SunoReels का अपना कोई server नहीं है।</li><li>AI फ़ीचर इस्तेमाल करने पर संबंधित वीडियो, audio या text आपकी API key के साथ Google को भेजा जाता है। उस पर Google की शर्तें लागू होती हैं। Free tier में Google इस data का इस्तेमाल अपने products सुधारने में कर सकता है।</li><li>14 MB से बड़ी files Google Files API पर कुछ समय के लिए upload होती हैं।</li><li>API key सिर्फ़ "याद रखें" चालू करने पर save होती है, और बिना encryption के।</li><li>Fonts Google Fonts से load होते हैं। Google login इस्तेमाल करने पर आपका नाम और email Google से मिलता है; ऐप सिर्फ़ नाम इस डिवाइस पर रखता है।</li><li>"Saved project मिटाएँ" से project और AI के saved results हटते हैं। बाकी सेटिंग हटाने के लिए browser का site data साफ़ करें।</li><li>कोई भी ऐप पूरी सुरक्षा की गारंटी नहीं दे सकता। निजी या संवेदनशील वीडियो upload न करें।</li><li>संपर्क: Telegram @GyanChanAarya</li></ol></details></section>
+<section id="howto"><h2>User guide</h2><details><summary>1. Shuru karein</summary><ol class="how"><li>Google AI Studio (aistudio.google.com) se API key banayein. Usage par charge lag sakta hai.</li><li>Settings mein key daalein. "Yaad rakhein" sirf apne phone par on karein.</li><li>Internet on rakhein.</li></ol></details><details><summary>2. Video add karein</summary><ol class="how"><li>Video step mein "+ Add video clips" dabayein.</li><li>Start aur End set karein, ya video rok kar "Split" karein.</li><li>Timeline mein clip ko drag karke aage-peeche karein.</li></ol></details><details><summary>3. Movie Recap</summary><ol class="how"><li>Recap step mein Style: Movie Recap chunein.</li><li>Bhasha, awaaz aur subtitle ka type chunein.</li><li>Poori video chahiye to checkbox on rakhein, phir Start dabayein.</li></ol></details><details><summary>4. Character Dub</summary><ol class="how"><li>Style: Character Dub chunein.</li><li>Male aur female awaaz chunein, phir Start dabayein.</li><li>Dialogue ke waqt original awaaz aur SFX dheeme hote hain.</li></ol></details><details><summary>5. Awaaz, text aur edit</summary><ol class="how"><li>Awaaz step mein apni narration ya licensed music jodein.</li><li>Text step mein subtitles check karein. "Narration se sahi timing" se timing theek karein.</li><li>Edit step mein text model, font aur effects chunein.</li></ol></details><details><summary>6. Export</summary><ol class="how"><li>Pehle Play se poori video dekhein.</li><li>Export video dabayein aur poora hone par Save file dabayein.</li><li>Screen khuli rakhna sabse safe hai. Background processing phone rok sakta hai.</li></ol></details><details><summary>Dikkat aaye to</summary><ol class="how"><li>Kaam beech mein ruke to Start dobara dabayein.</li><li>Google limit ka message aaye to kuch der baad try karein.</li><li>Result pasand na aaye to "Saved AI results mitayein", phir Start.</li><li>MP4 na bane to naye Chrome ya Safari mein kholein.</li><li>Clip trim ya order badla ho to Start dobara dabayein, taaki timing theek rahe.</li></ol></details><details><summary>Copyright ka dhyan</summary><ol class="how"><li>Sirf wahi video, music aur photo use karein jiski ijazat ho.</li><li>Apni commentary zaroor jodein. Isse fair use ki guarantee nahi milti.</li></ol></details><details><summary>English</summary><ol class="how"><li>Add your Google API key in Settings.</li><li>Video step: add clips, then trim or split them.</li><li>Recap step: choose Recap or Dub, language and voices, then tap Start.</li><li>Check subtitles, voice and text, then preview with Play.</li><li>Export step: tap Export video, then Save file. Keep the screen open.</li><li>If a run stops, tap Start again to continue.</li></ol></details></section>
+<section><h2>Contact Me</h2><p>Telegram: <a href="https://t.me/GyanChanAarya" target="_blank" rel="noopener">@GyanChanAarya</a></p></section>
+</details>
+<section id="storybox"><h2>Story</h2><p>Write the story once. Add your clips first so each one gets a caption.</p>
+ <textarea id="story" rows="6" aria-label="Story" placeholder="Apni kahani yahan likhein"></textarea>
+ <button id="auto" class="go">Make everything from story</button><p id="autonote" role="status"></p></section>
+<nav aria-label="Tools"><a href="#studio">Movie Recap<span>Trim, caption, narrate</span></a><a href="#dubs">Character Dub<span>Voice lines by time</span></a><a href="#subs">MMSUB<span>Myanmar subtitles</span></a><a href="#writer">Script Writer<span>Recap, explainer, news</span></a><a href="#news">News Banner<span>TV-style headline</span></a><a href="#poster">Poster Maker<span>Save a PNG</span></a></nav>
+<section id="studio">
+ <canvas id="cv" width="1280" height="720"></canvas>
+ <div class="row"><button id="play" class="go" disabled>Preview</button><button id="stop" disabled>Stop</button>
+ <select id="shape" aria-label="Video shape"><option value="1280x720">YouTube 16:9</option><option value="720x1280">TikTok 9:16</option><option value="720x1280">YouTube Shorts 9:16</option><option value="720x1280">Reels and Stories 9:16</option><option value="720x720">Instagram square 1:1</option><option value="720x900">Instagram and Facebook feed 4:5</option><option value="1280x720">Facebook video 16:9</option><option value="1280x720">X (Twitter) 16:9</option><option value="720x1080">Pinterest 2:3</option><option value="960x720">Classic 4:3</option></select>
+ <label><input id="lite" type="checkbox"> Lite 480p</label></div>
+ <p id="status" role="status">Add a video to start.</p>
+</section>
+<section id="tools"><h2>Edit tools</h2><div class="row"><button id="undo" disabled>↶ Undo</button><button id="redo" disabled>↷ Redo</button></div><div id="tl" aria-label="Timeline"></div><h2>Tracks</h2><p>Video, photo, audio या text को ऊपर नई परत की तरह जोड़ें।</p><div class="row"><label class="file">+ Video / photo / audio<input id="addtrack" type="file" accept="video/*,image/*,audio/*" multiple></label><button id="addtext">+ Text</button></div><div id="tracks"></div><div id="bar"><button data-p="crop" aria-pressed="false"><span>✂️</span>Crop</button><button data-p="template" aria-pressed="false"><span>🎨</span>Template</button><button data-p="bg" aria-pressed="false"><span>🖼️</span>BG</button><button data-p="overlay" aria-pressed="false"><span>🗂️</span>Overlay</button><button data-p="mus" aria-pressed="false"><span>🎵</span>Music</button><button data-p="text" aria-pressed="false"><span>🔤</span>Text</button><button data-p="wave" aria-pressed="false"><span>📊</span>Waveform</button><button data-p="effect" aria-pressed="false"><span>✨</span>Effect</button><button data-p="sticker" aria-pressed="false"><span>👍</span>Sticker</button><button data-p="scroll" aria-pressed="false"><span>📜</span>Scrolling text</button><button data-p="prog" aria-pressed="false"><span>⏱️</span>Progress</button><button data-p="frame" aria-pressed="false"><span>🔲</span>Frame</button></div><div class="row panel" data-panel="crop" hidden><p>Pick the platform in the menu under the preview.</p><label>Fit <select id="crm"><option value="fit">Show whole video</option><option value="fill">Crop to fill</option></select></label>
+<label class="row">Zoom <input id="crz" type="range" min="1" max="3" step="0.05" value="1"></label><label class="row">Left / right <input id="crx" type="range" min="0" max="100" value="50"></label><label class="row">Up / down <input id="cry" type="range" min="0" max="100" value="50"></label></div><div class="row panel" data-panel="template" hidden><label>Style <select id="tpl"><option value="">Choose</option><option value="clean">Clean</option><option value="cinema">Cinema</option><option value="neon">Neon</option><option value="retro">Retro</option></select></label></div><div class="row panel" data-panel="bg" hidden><label>Background <select id="bgm"><option value="color">Colour</option><option value="blur">Blurred video</option><option value="image">Photo</option></select></label><label>Colour <input id="bgc" type="color" value="#000000"></label><label class="file">Add photo<input id="bgi" type="file" accept="image/*"></label><button data-clear="bgi">Remove</button></div><div class="row panel" data-panel="overlay" hidden><label class="file">Add logo or photo<input id="ovi" type="file" accept="image/*"></label><button data-clear="ovi">Remove</button><label>Place <select id="ovp"><option value="tr">Top right</option><option value="tl">Top left</option><option value="tc">Top</option><option value="c">Centre</option><option value="bl">Bottom left</option><option value="bc">Bottom</option><option value="br">Bottom right</option></select></label><label class="row">Size <input id="ovs" type="range" min="10" max="100" step="1" value="25"></label></div><div class="row panel" data-panel="mus" hidden><p>Add or change music under Music and extras.</p><button id="gomusic">Open music</button></div><div class="row panel" data-panel="text" hidden><input id="tx" type="text" aria-label="Text" placeholder="Title text"><label>Place <select id="txp"><option value="tl">Top left</option><option value="tc">Top</option><option value="tr">Top right</option><option value="c">Centre</option><option value="bl">Bottom left</option><option value="bc">Bottom</option><option value="br">Bottom right</option></select></label><label class="row">Size <input id="txs" type="range" min="30" max="130" step="1" value="70"></label><label class="row">Text model <select id="tstyle"><option value="outline">Outline</option><option value="plain">Simple</option><option value="shadow">Shadow</option><option value="neon">Neon glow</option><option value="box">Black box</option><option value="pill">Colour pill</option><option value="mark">Highlighter</option><option value="3d">3D</option><option value="grad">Gradient</option><option value="hollow">Hollow</option><option value="double">Double outline</option><option value="news">Breaking news</option><option value="retro">Retro</option><option value="under">Underline</option></select></label><label class="row">Font <select id="tfont"><option value="system-ui">Default</option><option value="Poppins">Poppins</option><option value="Anton">Anton</option><option value="Bebas Neue">Bebas Neue</option><option value="Oswald">Oswald</option><option value="Montserrat">Montserrat</option><option value="Roboto Slab">Roboto Slab</option><option value="Playfair Display">Playfair Display</option><option value="Lobster">Lobster</option><option value="Pacifico">Pacifico</option><option value="Dancing Script">Dancing Script</option><option value="Caveat">Caveat</option><option value="Permanent Marker">Permanent Marker</option><option value="Bangers">Bangers</option><option value="Luckiest Guy">Luckiest Guy</option><option value="Righteous">Righteous</option><option value="Monoton">Monoton</option><option value="Press Start 2P">Press Start 2P</option><option value="Creepster">Creepster</option><option value="Orbitron">Orbitron</option><option value="Abril Fatface">Abril Fatface</option><option value="Teko">Teko</option><option value="Baloo 2">Baloo 2</option><option value="Kalam">Kalam</option><option value="Yatra One">Yatra One</option><option value="Rozha One">Rozha One</option><option value="Hind">Hind</option><option value="Noto Nastaliq Urdu">Noto Nastaliq Urdu</option><option value="Noto Sans Myanmar">Noto Sans Myanmar</option><option value="Noto Serif Myanmar">Noto Serif Myanmar</option><option value="Padauk">Padauk</option></select></label><label class="row"><input id="subfont" type="checkbox"> Ye font subtitles aur headline par bhi lagayein</label><label>Colour <input id="txc" type="color" value="#ffffff"></label><label>From (s) <input id="txa" type="number" min="0" value="0"></label><label>To (s, 0 = end) <input id="txb" type="number" min="0" value="0"></label></div><div class="row panel" data-panel="wave" hidden><label>Show <select id="wv"><option value="">Off</option><option value="bars">Bars</option><option value="line">Line</option></select></label><label>Colour <input id="wvc" type="color" value="#4ce0d2"></label></div><div class="row panel" data-panel="effect" hidden><label>Effect <select id="fx"><option value="">None</option><option value="grayscale(1)">Black and white</option><option value="sepia(.7)">Sepia</option><option value="saturate(1.5)">Vivid</option><option value="contrast(1.2) brightness(.95)">Dramatic</option><option value="vignette">Vignette</option></select></label></div><div class="row panel" data-panel="sticker" hidden><label>Sticker <select id="st"><option value="">None</option><option value="👍">👍</option><option value="❤️">❤️</option><option value="🔥">🔥</option><option value="😱">😱</option><option value="😂">😂</option><option value="⭐">⭐</option><option value="🎬">🎬</option><option value="👀">👀</option></select></label><label>Place <select id="stp"><option value="tr">Top right</option><option value="tl">Top left</option><option value="tc">Top</option><option value="c">Centre</option><option value="bl">Bottom left</option><option value="bc">Bottom</option><option value="br">Bottom right</option></select></label><label class="row">Size <input id="sts" type="range" min="40" max="250" step="1" value="110"></label></div><div class="row panel" data-panel="scroll" hidden><input id="mq" type="text" aria-label="Scrolling text" placeholder="Scrolling text"><label>Place <select id="mqp"><option value="b">Bottom</option><option value="t">Top</option></select></label><label class="row">Speed <input id="mqs" type="range" min="40" max="300" step="10" value="120"></label></div><div class="row panel" data-panel="prog" hidden><label>Show <select id="pg"><option value="">Off</option><option value="b">Bottom</option><option value="t">Top</option></select></label><label>Colour <input id="pgc" type="color" value="#ff2e74"></label></div><div class="row panel" data-panel="frame" hidden><label class="row">Width <input id="fw" type="range" min="0" max="40" step="1" value="0"></label><label>Colour <input id="fc" type="color" value="#e8b84a"></label></div></section>
+<label class="file go">+ Add video clips<input id="add" type="file" accept="video/*" multiple></label>
+<section id="quick"><h2>Ek tap mein banayein</h2><p>Video add karein, bhasha aur awaaz chunein, phir Start dabayein.</p>
+<label class="row">Style <select id="mode"><option value="recap">Movie Recap (non-stop story)</option><option value="dub">Character Dub (male + female)</option></select></label>
+<label class="row">Bhasha <select id="autolang"></select></label><label class="row" id="one">Awaaz <select id="autovoice"></select></label>
+<div id="two" hidden><label class="row">Male awaaz <select id="qm"></select></label><label class="row">Female awaaz <select id="qf"></select></label><p>Dialogue ke waqt original awaaz dheemi hogi, baaki time SFX aur music poore sunai denge.</p></div>
+<input id="vrate" type="hidden" value="1">
+<label class="row">Video par subtitles <select id="submode"><option value="voice">Narration ke</option><option value="movie">Movie dialogue ka translation</option></select></label>
+<label class="row"><input id="full" type="checkbox" checked> Poori video use karein</label>
+<button id="quickgo" class="go">Start</button><div id="prog" hidden><progress id="pbar" max="100" style="width:100%;height:14px"></progress><p id="ptext"></p></div><p id="qnote"></p><p>Kaam beech mein ruke to Start dobara dabayein, bana hua hissa dobara nahi banega.</p><button id="fresh">Saved AI results mitayein</button>
+<details><summary>Transcript aur translation</summary><textarea id="trans" rows="8" readonly></textarea></details></section>
+<ol id="clips"></ol>
+<section><h2>Narration (your voice)</h2>
+ <p>Record your commentary in your phone's voice recorder, then add the file here.</p>
+ <label class="file">Add narration audio<input id="voice" type="file" accept="audio/*"></label><p id="vname">No narration yet.</p>
+ <div class="row">Voice <input id="vvol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Narration volume"></div>
+ <div class="row">Movie <input id="mvol" type="range" min="0" max="1" step="0.05" value="0.2" aria-label="Movie sound volume"></div>
+</section>
+<section id="extras"><h2>Music and extras</h2><p>Use music you made or are licensed to use.</p>
+ <label class="file">Add background music<input id="music" type="file" accept="audio/*"></label><p id="mname">No music yet.</p>
+ <div class="row">Music <input id="bvol" type="range" min="0" max="1" step="0.05" value="0.15" aria-label="Music volume"><button id="nomusic">Remove music</button></div>
+ <div class="row"><input id="credit" type="text" aria-label="Source credit" placeholder="Source credit, e.g. Film name (year), studio"></div>
+ <label><input id="fade" type="checkbox"> Fade between clips</label></section>
+<section id="dubs"><h2>Character Dub</h2><p>Add one recording per line, then set when it starts in the final video. The Movie slider above sets the original sound.</p>
+ <label class="file">Add voice lines<input id="dubadd" type="file" accept="audio/*" multiple></label><div class="row"><label>Female voice <select id="vf"><option value="Zephyr">Zephyr (bright)</option><option value="Puck">Puck (upbeat)</option><option value="Charon">Charon (informative)</option><option value="Kore" selected>Kore (firm)</option><option value="Fenrir">Fenrir (excitable)</option><option value="Leda">Leda (youthful)</option><option value="Orus">Orus (firm)</option><option value="Aoede">Aoede (breezy)</option><option value="Callirrhoe">Callirrhoe (easy-going)</option><option value="Autonoe">Autonoe (bright)</option><option value="Enceladus">Enceladus (breathy)</option><option value="Iapetus">Iapetus (clear)</option><option value="Umbriel">Umbriel (easy-going)</option><option value="Algieba">Algieba (smooth)</option><option value="Despina">Despina (smooth)</option><option value="Erinome">Erinome (clear)</option><option value="Algenib">Algenib (gravelly)</option><option value="Rasalgethi">Rasalgethi (informative)</option><option value="Laomedeia">Laomedeia (upbeat)</option><option value="Achernar">Achernar (soft)</option><option value="Alnilam">Alnilam (firm)</option><option value="Schedar">Schedar (even)</option><option value="Gacrux">Gacrux (mature)</option><option value="Pulcherrima">Pulcherrima (forward)</option><option value="Achird">Achird (friendly)</option><option value="Zubenelgenubi">Zubenelgenubi (casual)</option><option value="Vindemiatrix">Vindemiatrix (gentle)</option><option value="Sadachbia">Sadachbia (lively)</option><option value="Sadaltager">Sadaltager (knowledgeable)</option><option value="Sulafat">Sulafat (warm)</option></select></label><label>Male voice <select id="vm"><option value="Zephyr">Zephyr (bright)</option><option value="Puck">Puck (upbeat)</option><option value="Charon" selected>Charon (informative)</option><option value="Kore">Kore (firm)</option><option value="Fenrir">Fenrir (excitable)</option><option value="Leda">Leda (youthful)</option><option value="Orus">Orus (firm)</option><option value="Aoede">Aoede (breezy)</option><option value="Callirrhoe">Callirrhoe (easy-going)</option><option value="Autonoe">Autonoe (bright)</option><option value="Enceladus">Enceladus (breathy)</option><option value="Iapetus">Iapetus (clear)</option><option value="Umbriel">Umbriel (easy-going)</option><option value="Algieba">Algieba (smooth)</option><option value="Despina">Despina (smooth)</option><option value="Erinome">Erinome (clear)</option><option value="Algenib">Algenib (gravelly)</option><option value="Rasalgethi">Rasalgethi (informative)</option><option value="Laomedeia">Laomedeia (upbeat)</option><option value="Achernar">Achernar (soft)</option><option value="Alnilam">Alnilam (firm)</option><option value="Schedar">Schedar (even)</option><option value="Gacrux">Gacrux (mature)</option><option value="Pulcherrima">Pulcherrima (forward)</option><option value="Achird">Achird (friendly)</option><option value="Zubenelgenubi">Zubenelgenubi (casual)</option><option value="Vindemiatrix">Vindemiatrix (gentle)</option><option value="Sadachbia">Sadachbia (lively)</option><option value="Sadaltager">Sadaltager (knowledgeable)</option><option value="Sulafat">Sulafat (warm)</option></select></label></div><button id="storydub">Make dub lines from story</button><p id="dubnote" role="status"></p><div id="dublist"></div></section>
+<section id="subs"><h2>Subtitles (MMSUB)</h2><p>Paste SRT subtitles. Times follow the final video.</p><button id="vsub">Narration se sahi timing banayein</button>
+ <textarea id="srt" rows="6" aria-label="SRT subtitles" placeholder="1&#10;00:00:01,000 --> 00:00:04,000&#10;မင်္ဂလာပါ"></textarea>
+ <div class="row"><label class="file">Open SRT file<input id="srtfile" type="file" accept=".srt,.txt"></label><button id="tr" class="ai">Translate to Myanmar</button><button id="srtsave">Save as text</button></div><p id="subnote" role="status"></p></section>
+<section id="writer"><h2>Script Writer</h2><p>Give your own notes on what happens and what you think. Uses your Google key.</p>
+ <div class="row"><select id="kind" aria-label="Script type"><option value="a movie recap with the narrator's own analysis">Movie recap</option><option value="a knowledge or how-to explainer">Explainer</option><option value="a short news anchor script that sticks to the facts given">News</option></select><select id="lang" aria-label="Language"><option value="Hindi">Hindi</option><option value="Urdu">Urdu</option><option value="Bengali">Bengali</option><option value="Punjabi">Punjabi</option><option value="Gujarati">Gujarati</option><option value="Marathi">Marathi</option><option value="Tamil">Tamil</option><option value="Telugu">Telugu</option><option value="Kannada">Kannada</option><option value="Malayalam">Malayalam</option><option value="Odia">Odia</option><option value="Assamese">Assamese</option><option value="Maithili">Maithili</option><option value="Konkani">Konkani</option><option value="Sindhi">Sindhi</option><option value="Kashmiri">Kashmiri</option><option value="Nepali">Nepali</option><option value="Sinhala">Sinhala</option><option value="Dhivehi">Dhivehi</option><option value="Dzongkha">Dzongkha</option><option value="Burmese" selected>Burmese</option><option value="Thai">Thai</option><option value="Lao">Lao</option><option value="Khmer">Khmer</option><option value="Vietnamese">Vietnamese</option><option value="Indonesian">Indonesian</option><option value="Javanese">Javanese</option><option value="Sundanese">Sundanese</option><option value="Malay">Malay</option><option value="Filipino">Filipino</option><option value="Cebuano">Cebuano</option><option value="Tetum">Tetum</option><option value="Chinese (Simplified)">Chinese (Simplified)</option><option value="Chinese (Traditional)">Chinese (Traditional)</option><option value="Cantonese">Cantonese</option><option value="Japanese">Japanese</option><option value="Korean">Korean</option><option value="Mongolian">Mongolian</option><option value="Tibetan">Tibetan</option><option value="Uyghur">Uyghur</option><option value="Kazakh">Kazakh</option><option value="Kyrgyz">Kyrgyz</option><option value="Tajik">Tajik</option><option value="Turkmen">Turkmen</option><option value="Uzbek">Uzbek</option><option value="Pashto">Pashto</option><option value="Dari">Dari</option><option value="Persian">Persian</option><option value="Arabic">Arabic</option><option value="Hebrew">Hebrew</option><option value="Kurdish">Kurdish</option><option value="Turkish">Turkish</option><option value="Azerbaijani">Azerbaijani</option><option value="Armenian">Armenian</option><option value="Georgian">Georgian</option><option value="Russian">Russian</option><option value="English">English</option></select></div>
+ <textarea id="notes" rows="4" aria-label="Your notes"></textarea><button id="write" class="go ai">Write script</button>
+ <textarea id="script" rows="8" aria-label="Script" placeholder="Your script appears here. Check it before making a voice."></textarea>
+ <div class="row"><select id="vname2" aria-label="Voice"><option value="Zephyr">Zephyr (bright)</option><option value="Puck">Puck (upbeat)</option><option value="Charon">Charon (informative)</option><option value="Kore" selected>Kore (firm)</option><option value="Fenrir">Fenrir (excitable)</option><option value="Leda">Leda (youthful)</option><option value="Orus">Orus (firm)</option><option value="Aoede">Aoede (breezy)</option><option value="Callirrhoe">Callirrhoe (easy-going)</option><option value="Autonoe">Autonoe (bright)</option><option value="Enceladus">Enceladus (breathy)</option><option value="Iapetus">Iapetus (clear)</option><option value="Umbriel">Umbriel (easy-going)</option><option value="Algieba">Algieba (smooth)</option><option value="Despina">Despina (smooth)</option><option value="Erinome">Erinome (clear)</option><option value="Algenib">Algenib (gravelly)</option><option value="Rasalgethi">Rasalgethi (informative)</option><option value="Laomedeia">Laomedeia (upbeat)</option><option value="Achernar">Achernar (soft)</option><option value="Alnilam">Alnilam (firm)</option><option value="Schedar">Schedar (even)</option><option value="Gacrux">Gacrux (mature)</option><option value="Pulcherrima">Pulcherrima (forward)</option><option value="Achird">Achird (friendly)</option><option value="Zubenelgenubi">Zubenelgenubi (casual)</option><option value="Vindemiatrix">Vindemiatrix (gentle)</option><option value="Sadachbia">Sadachbia (lively)</option><option value="Sadaltager">Sadaltager (knowledgeable)</option><option value="Sulafat">Sulafat (warm)</option></select><button id="vtest">Test voice</button><button id="tts" class="go">Generate voice</button></div>
+ <div class="row"><button id="asnar" disabled>Use as narration</button><button id="asdub" disabled>Add as dub line</button><button id="wavsave" disabled>Save audio</button></div><audio id="player" controls hidden></audio><p id="ttsnote" role="status"></p></section>
+<section id="news"><h2>News Banner</h2><p>Shows on the whole video. Leave empty for none.</p>
+ <div class="row"><input id="head" type="text" aria-label="Headline" placeholder="Headline"><select id="theme" aria-label="Banner colour"><option value="#b3261e">Red</option><option value="#1557b0">Blue</option><option value="#0b6e69">Teal</option><option value="#222222">Black</option></select></div></section>
+<section id="poster"><h2>Poster Maker</h2><p>Use a photo you have the right to use.</p>
+ <div class="row"><input id="ptitle" type="text" aria-label="Poster title" placeholder="Title"><select id="pstyle" aria-label="Poster style"><option value="#000000,#ffffff">Cinema</option><option value="#4a0d0d,#ffd9a0">Drama</option><option value="#06223f,#7fe7ff">Sci-fi</option><option value="#f4e7c5,#3a2208">Vintage</option></select><label class="file">Photo<input id="pimg" type="file" accept="image/*"></label></div>
+ <canvas id="pc" width="800" height="1200"></canvas><button id="psave">Save poster</button></section>
+<section><h2>Fair use self-check</h2><div id="check"></div>
+ <p>These are good habits, not a legal test. No tool can promise fair use or stop copyright claims.</p></section>
+<section><h2>Export</h2>
+ <p>Exporting plays the whole video once. Keep this screen open until it finishes.</p><p id="fmt"></p><div id="xprog" hidden><progress id="xbar" max="100" style="width:100%;height:14px"></progress><p id="xtext"></p></div><label class="row">Format <select id="vformat"><option value="mp4">MP4</option><option value="webm">WebM</option></select></label><label class="row"><input id="bg" type="checkbox"> Background mein bhi process karein</label><div id="ask" hidden><p><b>Background mein chalne dein?</b> Export doosri app kholne par bhi chalne ki koshish karega, aur poora hone par notification dega. Phone ise rok de to wapas aane par wahin se aage chalega.</p><div class="row"><button id="yes" class="go">Allow karein</button><button id="no">Abhi nahi</button></div></div>
+ <div class="row"><button id="export" class="go" disabled>Export video</button><button id="save" hidden>Save file</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv'), g=cv.getContext('2d');
+let analyser=null, photos={}, music=null, musicGain, dubs=[], cues=[], T=0, clips=[], voice=null, run=null, out=null, ac=null, movieGain, voiceGain, dest, downloads=null;
+downloads={async save({filename,data}){
+ const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();
+}};
+const say=t=>$('status').textContent=t;
+const len=c=>Math.max(0,c.end-c.start);
+function audio(){
+ if(!ac){const A=window.AudioContext||window.webkitAudioContext;ac=new A();dest=ac.createMediaStreamDestination();
+  movieGain=ac.createGain();voiceGain=ac.createGain();musicGain=ac.createGain();analyser=ac.createAnalyser();analyser.fftSize=128;for(const n of [movieGain,voiceGain,musicGain]){n.connect(analyser);n.connect(dest);n.connect(ac.destination)}}
+ movieGain.gain.value=+$('mvol').value;musicGain.gain.value=+$('bvol').value;
+ if(music&&!music.node){music.node=ac.createMediaElementSource(music.a);music.node.connect(musicGain)}voiceGain.gain.value=+$('vvol').value;
+ for(const c of clips) if(!c.node){c.node=ac.createMediaElementSource(c.v);c.node.connect(movieGain)}
+ for(const x of dubs.concat(voice?[voice]:[])) if(!x.node){x.node=ac.createMediaElementSource(x.a);x.node.connect(voiceGain)}
+ ac.resume();
+}
+$('mvol').oninput=e=>movieGain&&(movieGain.gain.value=+e.target.value);
+$('vvol').oninput=e=>voiceGain&&(voiceGain.gain.value=+e.target.value);
+$('add').onchange=e=>{
+ for(const f of e.target.files){
+  const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.controls=true;v.className='src';v.src=URL.createObjectURL(f);
+  const c={file:f,name:f.name,v,start:0,end:0,dur:0,text:''};
+  v.onloadedmetadata=()=>{if(c.dur)return;c.dur=isFinite(v.duration)?v.duration:0;c.end=Math.min(c.dur,8);v.currentTime=0.05;render()};
+  v.onseeked=()=>{if(!run&&clips[0]===c)draw(c)};
+  v.onerror=()=>{clips=clips.filter(x=>x!==c);render();say("This device can't play "+f.name+". Try an MP4 file.")};
+  clips.push(c);
+ }
+ e.target.value='';render();
+};
+$('voice').onchange=e=>{const f=e.target.files[0];if(!f)return;const a=new Audio(URL.createObjectURL(f));voice={a};$('vrate').value=1;$('vname').textContent=f.name;a.onloadedmetadata=check;e.target.value=''};
+const redraw=()=>{if(!run&&clips[0])draw(clips[0])};
+function size(){
+ stop();let [w,h]=$('shape').value.split('x').map(Number);
+ // Lite keeps the same layout at 2/3 scale
+ const k=$('lite').checked?2/3:1;cv.width=w*k;cv.height=h*k;redraw();
+}
+$('shape').onchange=$('lite').onchange=size;
+$('head').oninput=$('theme').onchange=redraw;
+function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n}
+function render(){
+ stop();out=null;$('save').hidden=true;
+ $('clips').replaceChildren(...clips.map((c,i)=>{
+  const num=(key,label)=>{const inp=el('input',{type:'number',min:0,step:0.1,value:c[key].toFixed(1)});
+   inp.onchange=()=>{set(key,+inp.value);inp.value=c[key].toFixed(1)};
+   const mark=el('button',{textContent:'Set '+label.toLowerCase()+' here',onclick:()=>{set(key,c.v.currentTime);inp.value=c[key].toFixed(1)}});
+   return el('div',{className:'row'},el('label',{},label+' (s) ',inp),mark)};
+  const set=(key,t)=>{c[key]=Math.min(Math.max(t||0,0),c.dur);check();timeline()};
+  const move=d=>{clips.splice(i,1);clips.splice(i+d,0,c);render()};
+  const text=el('textarea',{rows:2,value:c.text,placeholder:'Your commentary caption'});text.oninput=()=>{c.text=text.value;check()};
+  return el('li',{},el('h2',{textContent:(i+1)+'. '+c.name}),c.v,
+   el('div',{className:'row'},el('button',{textContent:'Auto script',onclick:e=>autoScript(c,e.target)}),el('button',{textContent:'Transcribe to subtitles',onclick:e=>transcribe(c,e.target)})),num('start','Start'),num('end','End'),text,
+   el('div',{className:'row'},el('button',{textContent:'Move up',disabled:i===0,onclick:()=>move(-1)}),
+   el('button',{textContent:'Move down',disabled:i===clips.length-1,onclick:()=>move(1)}),
+   el('button',{textContent:'Remove',onclick:()=>{clips.splice(i,1);render()}})));
+ }));
+ $('play').disabled=$('export').disabled=!clips.length;timeline();
+ say(clips.length?'Trim each clip, then preview.':'Add a video to start.');check();
+}
+function check(){
+ const total=clips.reduce((s,c)=>s+len(c),0), rows=[];
+ const row=(ok,t)=>rows.push(el('p',{className:ok?'':'warn',textContent:(ok?'✓ ':'! ')+t}));
+ if(clips.length){
+  row(true,'Total length: '+total.toFixed(0)+' s');
+  const long=clips.filter(c=>len(c)>10).length;row(!long,long?long+' clip(s) longer than 10 s. Use only what your point needs.':'Clips are short.');
+  const bare=clips.filter(c=>!c.text.trim()).length;row(!bare,bare?bare+' clip(s) have no commentary caption.':'Every clip has a caption.');
+  row(!!$('credit').value.trim(),$('credit').value.trim()?'Source credited.':'No source credit. Credit is good practice but does not make use fair.');
+  row(!!voice,voice?'Narration added.':'No narration. Add your own analysis or opinion.');
+ } else rows.push(el('p',{textContent:'Add clips to see the check.'}));
+ $('check').replaceChildren(...rows);
+}
+function base(c){
+ const k=$('lite').checked?2/3:1,W=cv.width/k,H=cv.height/k,v=c.v;g.setTransform(k,0,0,k,0,0);paintBg(v,W,H);
+ if(v.videoWidth){const s=($('crm').value==='fill'?Math.max:Math.min)(W/v.videoWidth,H/v.videoHeight)*$('crz').value,w=v.videoWidth*s,h=v.videoHeight*s;const f=$('fx').value;if(f&&f!=='vignette')g.filter=f;g.drawImage(v,(W-w)*$('crx').value/100,(H-h)*$('cry').value/100,w,h);g.filter='none'}
+ if($('fade').checked&&run){const d=Math.min(c.v.currentTime-c.start,c.end-c.v.currentTime);if(d<0.3){g.fillStyle='rgba(0,0,0,'+Math.min(1,1-Math.max(0,d)/0.3)+')';g.fillRect(0,0,W,H)}}
+ const credit=$('credit').value.trim();if(credit){g.font='24px system-ui,sans-serif';g.textAlign='right';g.lineWidth=5;g.strokeStyle='#000';g.fillStyle='#fff';g.strokeText(credit,W-20,H-20,W-40);g.fillText(credit,W-20,H-20,W-40)}
+ overlay();
+ const cue=cues.find(q=>T>=q.a&&T<q.b), cap=cue?cue.t:c.text.trim();
+ if(!cap)return;
+ g.font='bold 40px system-ui,sans-serif';g.textAlign='center';
+ const lines=[];let line='';
+ for(const ch of cap.split(/(\s+)/)){
+  for(const part of (g.measureText(ch).width>W-80?graphemes(ch):[ch])){
+   if(line&&g.measureText(line+part).width>W-80){lines.push(line);line=part.trimStart()}else line+=part;
+  }
+ }
+ lines.push(line);
+ lines.slice(0,4).forEach((t,i,a)=>{const y=H-80-(a.length-1-i)*52;g.lineWidth=8;g.strokeStyle='#000';g.strokeText(t,W/2,y);g.fillStyle='#fff';g.fillText(t,W/2,y)});
+}
+const graphemes=s=>window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(s),x=>x.segment):Array.from(s);
+function overlay(){
+ const t=$('head').value.trim();if(!t)return;const W=cv.width/($('lite').checked?2/3:1);
+ g.fillStyle=$('theme').value;g.fillRect(0,40,W,90);g.fillStyle='#fff';g.textAlign='left';g.font='bold 40px system-ui,sans-serif';g.fillText(t,30,99,W-60);
+}
+const seek=(v,t)=>new Promise(res=>{if(Math.abs(v.currentTime-t)<0.02)return res();const done=()=>{v.removeEventListener('seeked',done);res()};v.addEventListener('seeked',done);v.currentTime=t;setTimeout(done,3000)});
+function stop(){
+ if(!run)return;const r=run;run=null;r.cancel=true;clips.forEach(c=>c.v.pause());if(music)music.a.pause();dubs.forEach(d=>d.a.pause());if(voice)voice.a.pause();
+ if(r.rec&&r.rec.state!=='inactive')r.rec.stop();
+ $('stop').disabled=true;$('play').disabled=$('export').disabled=!clips.length;
+}
+async function start(record,from=0){
+ const list=clips.filter(c=>len(c)>0.1);if(!list.length)return say('Set each End time after its Start time.');
+ let type;
+ if(record){
+  type=window.MediaRecorder&&cv.captureStream&&['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].filter(t=>t.startsWith('video/'+$('vformat').value)).find(t=>MediaRecorder.isTypeSupported(t));
+  if(!type)return say($('vformat').value==='mp4'?'इस browser में MP4 नहीं बन सकता। नया Chrome या Safari इस्तेमाल करें, या Format में WebM चुनें।':'इस browser में WebM नहीं बन सकता। Format में MP4 चुनें।');
+ }
+ stop();audio();const r=run={};
+ $('stop').disabled=false;$('play').disabled=$('export').disabled=true;$('save').hidden=true;
+ // unlock playback while still inside the tap
+ const els=list.map(c=>c.v).concat(voice?[voice.a]:[],music?[music.a]:[],dubs.map(d=>d.a),tracks.filter(t=>t.m).map(t=>t.m));
+ tracks.forEach(t=>{if(t.m)t.m.live=false});
+ if(music){music.a.currentTime=0;music.a.live=false}
+ T=from;let done=0;dubs.forEach(d=>{d.on=false;d.a.live=false});
+ els.forEach(m=>{m.muted=true;const p=m.play();if(p)p.then(()=>{if(!m.live)m.pause()}).catch(()=>{})});
+ try{
+  await seek(list[0].v,list[0].start);if(r.cancel)return;draw(list[0]);
+  if(record){
+   const stream=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+   r.chunks=[];r.rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:$('lite').checked?2e6:5e6});
+   r.rec.ondataavailable=e=>e.data.size&&r.chunks.push(e.data);
+   r.rec.start(1000);r.rec.pause();
+  }
+  if(voice){voice.a.currentTime=from*(+$('vrate').value||1);voice.a.muted=false;voice.a.playbackRate=+$('vrate').value||1}
+  for(let i=0;i<list.length;i++){
+   const c=list[i];if(done+len(c)<=from+.05&&i<list.length-1){done+=len(c);continue}
+   await seek(c.v,c.start+Math.max(0,from-done));if(r.cancel)return;
+   c.v.live=true;c.v.muted=false;await c.v.play().catch(e=>{if(!$('bg').checked)throw e});
+   if(music){music.a.live=true;music.a.muted=false;await music.a.play().catch(e=>{if(!$('bg').checked)throw e})}
+   if(voice){voice.a.live=true;if(!voice.a.ended)await voice.a.play().catch(e=>{if(!$('bg').checked)throw e})}
+   if(r.rec)r.rec.resume();
+   dubs.forEach(d=>{if(d.on&&!d.a.ended&&!(d.end&&T>=d.end))d.a.play()});
+   say((record?'Exporting':'Previewing')+' clip '+(i+1)+' of '+list.length);
+   await new Promise(res=>{const tick=()=>{if(r.cancel)return res();T=done+Math.max(0,c.v.currentTime-c.start);
+    for(const d of dubs)if(!d.on&&T>=d.at){d.on=true;d.a.live=true;d.a.muted=false;d.a.currentTime=Math.max(0,T-d.at-.1)*(d.rate||1);d.a.playbackRate=d.rate||1;d.a.play()}
+    for(const d of dubs)if(d.end&&T>=d.end)d.a.pause();
+    if($('mode').value==='dub'&&dubs.some(d=>d.auto))movieGain.gain.value=dubs.some(d=>d.on&&!d.a.ended&&!(d.end&&T>=d.end))?0.08:0.9;
+    draw(c);if(c.v.currentTime>=c.end||c.v.ended)return res();if($('bg').checked)hold(r,c);later(tick)};tick()});
+   c.v.live=false;c.v.pause();if(music)music.a.pause();done+=len(c);dubs.forEach(d=>d.a.pause());pauseTracks();if(voice){voice.a.live=false;voice.a.pause()}
+   if(r.cancel)return;if(r.rec)r.rec.pause();
+  }
+  if(r.rec){
+   await new Promise(res=>{r.rec.onstop=res;r.rec.stop()});
+   const ext=type.startsWith('video/mp4')?'mp4':'webm';
+   out={filename:'recap.'+ext,data:new Blob(r.chunks,{type:type.split(';')[0]})};
+   $('save').hidden=false;say('Video ready. Tap Save file.');
+  } else say('Preview finished.');
+ }catch(e){say('Playback failed: '+e.message+'. Tap the button again.')}
+ finally{if(run===r){stop();T=0}}
+}
+$('play').onclick=()=>start(false);
+$('export').onclick=()=>start(true);
+$('stop').onclick=()=>{stop();say('Stopped.')};
+$('save').onclick=async()=>{
+ if(!downloads)return say("Saving isn't available in this view. Open the page in a browser while signed in.");
+ try{await downloads.save(out);say('Saved.')}catch(e){say(e.code==='declined'?'Save cancelled.':'Could not save: '+e.message)}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!$('bg').checked){stop();say('Stopped because the screen was left. Export again and keep it open.')}});
+check();
+
+$('dubadd').onchange=e=>{for(const f of e.target.files){const d={name:f.name,a:new Audio(URL.createObjectURL(f)),at:0};dubs.push(d)}e.target.value='';showDubs()};
+function showDubs(){stop();$('dublist').replaceChildren(...dubs.map((d,i)=>{
+ const n=el('input',{type:'number',min:0,step:0.5,value:d.at});n.oninput=()=>d.at=Math.max(0,+n.value||0);
+ return el('div',{className:'row'},el('span',{textContent:d.name}),el('label',{},'starts at (s) ',n),el('button',{textContent:'Remove',onclick:()=>{dubs.splice(i,1);showDubs()}}))}))}
+
+const stamp=s=>s.trim().replace(',','.').split(':').reduce((t,x)=>t*60+ +x,0);
+function parse(){
+ cues=$('srt').value.replace(/\r/g,'').split(/\n\s*\n/).map(b=>{const l=b.split('\n'),i=l.findIndex(x=>x.includes('-->'));if(i<0)return null;const [a,z]=l[i].split('-->');return {a:stamp(a),b:stamp(z),t:l.slice(i+1).join(' ').trim()}}).filter(q=>q&&q.b>q.a&&q.t);
+ $('subnote').textContent=$('srt').value.trim()?cues.length+' subtitle lines ready.':'';
+}
+$('srt').oninput=parse;
+$('srtfile').onchange=async e=>{const f=e.target.files[0];if(f){$('srt').value=await f.text();parse()}e.target.value=''};
+
+async function gemini(model,parts,config){
+ const key=$('key').value.trim();if(!key){$('settings').open=true;$('google').scrollIntoView();$('key').focus();throw Error('Paste your Google API key first.')}
+ const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:config})});
+ const j=await res.json().catch(()=>({}));
+ if(!res.ok)throw Error(j.error?.message||'Google returned error '+res.status);
+ const c=j.candidates?.[0];if(!c?.content?.parts)throw Error('Google returned no result ('+(c?.finishReason||j.promptFeedback?.blockReason||'unknown')+').');
+ return c;
+}
+const textOf=c=>c.content.parts.map(x=>x.text||'').join('').replace(/^```\w*\n|\n?```$/g,'').trim();
+const sample=async prompt=>{const c=await gemini('gemini-3.8-flash',[{text:prompt}]);return {text:textOf(c),truncated:c.finishReason==='MAX_TOKENS'}};
+async function media(file){
+ if(file.size>14e6)return upload(file);
+ const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+ return {inlineData:{mimeType:file.type||'video/mp4',data:url.split(',')[1]}};
+}
+async function job(btn,note,fn){
+ const label=btn.textContent;btn.disabled=true;btn.textContent='Working...';
+ try{await fn()}catch(e){note('Failed: '+e.message)}finally{btn.disabled=false;btn.textContent=label}
+}
+const autoScript=(c,btn)=>job(btn,say,async()=>{
+ const part=await media(c.file);
+ const t=textOf(await gemini('gemini-3.8-flash',[part,{text:($('story').value.trim()?'Story for context: '+$('story').value.trim()+'\n\n':'')+'Watch seconds '+c.start.toFixed(1)+' to '+c.end.toFixed(1)+' of this video. Write a short narration in '+$('lang').value+' that summarises it in your own words and adds analysis. Do not quote the dialogue. Reply with only the narration.'}]));
+ $('script').value=($('script').value+'\n\n'+t).trim();say('Script added to Script Writer.');
+});
+const clock=s=>{const ms=Math.round(s*1000),z=(n,w=2)=>String(n).padStart(w,'0');return z(Math.floor(ms/36e5))+':'+z(Math.floor(ms/6e4)%60)+':'+z(Math.floor(ms/1000)%60)+','+z(ms%1000,3)};
+const transcribe=(c,btn)=>job(btn,say,async()=>{
+ const part=await media(c.file);
+ const t=textOf(await gemini('gemini-3.8-flash',[part,{text:'Transcribe the speech. Reply with only a JSON array of {"start":seconds,"end":seconds,"text":string}, short lines, original language.'}],{responseMimeType:'application/json'}));
+ const offset=clips.slice(0,clips.indexOf(c)).reduce((s,x)=>s+len(x),0);
+ const added=JSON.parse(t).filter(q=>q.end>c.start&&q.start<c.end).map(q=>({a:offset+Math.max(q.start,c.start)-c.start,b:offset+Math.min(q.end,c.end)-c.start,t:q.text}));
+ if(!added.length)return say('No speech found in the trimmed part.');
+ parse();const all=cues.filter(q=>q.a<offset||q.a>=offset+len(c)).concat(added).sort((x,y)=>x.a-y.a);
+ $('srt').value=all.map((q,i)=>(i+1)+'\n'+clock(q.a)+' --> '+clock(q.b)+'\n'+q.t).join('\n\n');parse();say(added.length+' subtitle lines added. Check them.');
+});
+let wav=null;
+function toWav(b64,mime){
+ const bytes=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
+ if(/wav/i.test(mime))return new Blob([bytes],{type:'audio/wav'});
+ const rate=+(/rate=(\d+)/.exec(mime)?.[1]||24000),h=new DataView(new ArrayBuffer(44)),s=(o,t)=>[...t].forEach((ch,i)=>h.setUint8(o+i,ch.charCodeAt(0)));
+ s(0,'RIFF');h.setUint32(4,36+bytes.length,true);s(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);s(36,'data');h.setUint32(40,bytes.length,true);
+ return new Blob([h,bytes],{type:'audio/wav'});
+}
+$('tts').onclick=()=>job($('tts'),t=>$('ttsnote').textContent=t,makeVoice);
+async function makeVoice(){
+ const text=$('script').value.trim();if(!text)throw Error('Write or generate a script first.');
+ const c=await gemini('gemini-3.8-flash-tts',[{text}],{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:$('vname2').value}}});
+ const d=c.content.parts.find(x=>x.inlineData)?.inlineData;if(!d)throw Error('No audio returned.');
+ wav=toWav(d.data,d.mimeType||'audio/wav');$('player').src=URL.createObjectURL(wav);$('player').hidden=false;
+ $('asnar').disabled=$('asdub').disabled=$('wavsave').disabled=false;$('ttsnote').textContent='Voice ready. Listen before using it.';
+}
+$('asnar').onclick=()=>{stop();voice={a:new Audio(URL.createObjectURL(wav))};$('vrate').value=1;$('vname').textContent='Generated voice';check();$('ttsnote').textContent='Set as narration.'};
+$('asdub').onclick=()=>{dubs.push({name:'Generated '+$('vname2').value,a:new Audio(URL.createObjectURL(wav)),at:0});showDubs();$('ttsnote').textContent='Added under Character Dub.'};
+$('wavsave').onclick=()=>give({filename:'voice.wav',data:wav},t=>$('ttsnote').textContent=t);
+async function ask(btn,prompt,target,note){
+ btn.disabled=true;note('Working...');
+ try{const r=await sample(prompt,{onText:({text})=>target.value=text});target.value=r.text;note(r.truncated?'The answer was cut off. Try less text at a time.':'Done. Please check it before using.');return true}
+ catch(e){note('AI could not finish: '+e.message);return false}
+ finally{btn.disabled=false}
+}
+$('tr').onclick=async()=>{
+ const src=$('srt').value.trim();if(!src)return $('subnote').textContent='Paste subtitles first.';
+ const box={set value(v){$('srt').value=v}};
+ const ok=await ask($('tr'),'Translate the subtitle text in this SRT into natural Burmese. Keep numbers and timestamps unchanged. Reply with only the SRT.\n\n'+src,box,t=>$('subnote').textContent=t);
+ if(!ok)$('srt').value=src;else{const m=$('subnote').textContent;parse();$('subnote').textContent+=' '+m}
+};
+$('write').onclick=()=>{
+ const n=$('notes').value.trim();if(!n)return say('Add your notes first.'),$('notes').focus();
+ ask($('write'),'Write '+$('kind').value+' in '+$('lang').value+', in your own words, ready to read aloud. Do not quote film dialogue. Use only these notes:\n\n'+n,$('script'),t=>$('write').textContent=t==='Working...'?t:'Write script');
+};
+async function give(file,note){
+ if(!downloads)return note("Saving isn't available in this view.");
+ try{await downloads.save(file);note('Saved.')}catch(e){note(e.code==='declined'?'Save cancelled.':'Could not save: '+e.message)}
+}
+$('srtsave').onclick=()=>$('srt').value.trim()&&give({filename:'subtitles.txt',data:$('srt').value},t=>$('subnote').textContent=t);
+
+let photo=null;
+function poster(){
+ const c=$('pc'),x=c.getContext('2d'),[bg,fg]=$('pstyle').value.split(',');
+ x.fillStyle=bg;x.fillRect(0,0,800,1200);
+ if(photo){const s=Math.max(800/photo.width,1200/photo.height);x.drawImage(photo,(800-photo.width*s)/2,(1200-photo.height*s)/2,photo.width*s,photo.height*s)}
+ const f=x.createLinearGradient(0,600,0,1200);f.addColorStop(0,bg+'00');f.addColorStop(.8,bg);x.fillStyle=f;x.fillRect(0,600,800,600);
+ x.strokeStyle=fg;x.lineWidth=4;x.strokeRect(30,30,740,1140);
+ x.fillStyle=fg;x.textAlign='center';x.font='bold 84px system-ui,sans-serif';x.fillText($('ptitle').value||'Your title',400,1080,700);
+}
+$('ptitle').oninput=$('pstyle').onchange=poster;
+$('pimg').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{photo=i;poster()};i.src=URL.createObjectURL(f)};
+$('psave').onclick=()=>$('pc').toBlob(b=>give({filename:'poster.png',data:b},t=>$('psave').textContent=t),'image/png');
+poster();
+const story=()=>{const s=$('story').value.trim();if(!s)throw Error('Write your story first.');return s};
+const askJson=async prompt=>JSON.parse(textOf(await gemini('gemini-3.8-flash',[{text:prompt}],{responseMimeType:'application/json'})));
+const seconds=blob=>new Promise((ok,no)=>{const a=new Audio(URL.createObjectURL(blob));a.onloadedmetadata=()=>ok(a.duration);a.onerror=()=>no(Error('Could not read the voice audio.'))});
+$('auto').onclick=()=>{const note=t=>$('autonote').textContent=t;job($('auto'),note,async()=>{
+ const s=story();note('1/3 Writing script and captions...');
+ const r=await askJson('Using only this story, reply with JSON {"title":string,"headline":string,"script":string,"captions":[string]}. Write in '+$('lang').value+'. "script" is a narrator recap with some analysis. "captions" has exactly '+clips.length+' short commentary captions in story order.\n\nStory:\n'+s);
+ $('script').value=r.script;$('head').value=r.headline;$('ptitle').value=r.title;poster();
+ clips.forEach((c,i)=>c.text=r.captions?.[i]||c.text);render();
+ note('2/3 Making voice...');await makeVoice();$('asnar').click();
+ note('3/3 Timing subtitles...');
+ const total=await seconds(wav), parts=r.script.split(/(?<=[.!?।။])\s*/).filter(x=>x.trim()), chars=parts.join('').length;let at=0;
+ $('srt').value=parts.map((t,i)=>{const a=at;at+=total*t.length/chars;return (i+1)+'\n'+clock(a)+' --> '+clock(at)+'\n'+t.trim()}).join('\n\n');parse();
+ const video=clips.reduce((n,c)=>n+len(c),0);
+ note('Done. Voice is '+Math.round(total)+' s and clips are '+Math.round(video)+' s.'+(video<total?' Add clips or make them longer, or the voice will be cut off.':'')+' Subtitle timing is approximate.');
+})};
+$('storydub').onclick=()=>{const note=t=>$('dubnote').textContent=t;job($('storydub'),note,async()=>{
+ const lines=await askJson('Write up to 6 short original dialogue lines in '+$('lang').value+' for this story. Reply with a JSON array of {"gender":"male"|"female","text":string}.\n\n'+story());
+ let at=0,n=0;
+ for(const l of lines.slice(0,6)){
+  note('Voice '+(++n)+'...');
+  const voiceName=$(l.gender==='female'?'vf':'vm').value;
+  const c=await gemini('gemini-3.8-flash-tts',[{text:l.text}],{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:voiceName}}});
+  const d=c.content.parts.find(x=>x.inlineData)?.inlineData;if(!d)throw Error('No audio returned.');
+  const b=toWav(d.data,d.mimeType||'audio/wav');
+  dubs.push({name:l.gender+': '+l.text,a:new Audio(URL.createObjectURL(b)),at:+at.toFixed(1)});at+=await seconds(b)+0.3;showDubs();
+ }
+ note(n+' lines added. Lower or remove narration if the voices overlap.');
+})};
+const light=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.179};
+function theme(){
+ const m=$('ui').value;$('custom').hidden=m!=='custom';
+ const root=document.documentElement,names=['bg','card','fg','mut','line','acc','on','warn'];
+ names.forEach(n=>root.style.removeProperty('--'+n));root.style.colorScheme='';
+ if(m!=='auto'){
+  const bg=m==='black'?'#000000':m==='white'?'#ffffff':$('cbg').value, acc=m==='black'?'#4cc2b8':m==='white'?'#0b6e69':$('cacc').value, l=light(bg), fg=l?'#000000':'#ffffff';
+  const mix=n=>'color-mix(in srgb,'+fg+' '+n+'%,'+bg+')';
+  [bg,mix(5),fg,mix(78),mix(22),acc,light(acc)?'#000000':'#ffffff',l?'#7a4600':'#ffc266'].forEach((v,i)=>root.style.setProperty('--'+names[i],v));
+  root.style.colorScheme=l?'light':'dark';
+ }
+ try{localStorage.setItem('recapTheme',JSON.stringify([m,$('cbg').value,$('cacc').value]))}catch(e){}
+}
+try{const t=JSON.parse(localStorage.getItem('recapTheme'));if(t)[$('ui').value,$('cbg').value,$('cacc').value]=t}catch(e){}
+$('ui').onchange=$('cbg').oninput=$('cacc').oninput=theme;theme();
+
+// original tech artwork, drawn in code so it works offline
+const icons={
+ film:['#00e5ff','M62 24h36v30H62z M68 24v30 M92 24v30 M62 34h6 M62 44h6 M92 34h6 M92 44h6 M75 32l11 7-11 7z'],
+ mic:['#ff4fd8','M74 24a6 6 0 0 1 12 0v13a6 6 0 0 1-12 0z M67 36a13 13 0 0 0 26 0 M80 49v8 M72 57h16 M56 34v10 M50 37v4 M104 34v10 M110 37v4'],
+ subs:['#3dffa0','M58 24h44v30H58z M65 43h12 M82 43h13 M65 36h20'],
+ script:['#ffd23f','M64 20h24l8 8v32H64z M88 20v8h8 M71 34h18 M71 42h18 M71 50h10'],
+ news:['#ff5b5b','M80 40v20 M72 60h16 M80 40h.1 M71 33a12 12 0 0 1 18 0 M63 26a23 23 0 0 1 34 0'],
+ poster:['#a98bff','M66 18h28v44H66z M66 52l9-13 7 8 5-5 7 10 M86 28h.1'],
+ gear:['#8ecbff','M80 31a9 9 0 1 0 .1 0 M80 20v7 M80 53v7 M60 40h7 M93 40h7 M66 26l5 5 M89 49l5 5 M94 26l-5 5 M71 49l-5 5'],
+ key:['#ffd23f','M68 32a9 9 0 1 0 .1 0 M77 41h26 M95 41v9 M103 41v7'],
+ theme:['#ff8a3d','M80 22a18 18 0 1 0 .1 0 M80 22v36 M80 30l13-2 M80 40h18 M80 50l13 2'],
+ send:['#35b8ff','M60 40l42-18-10 36-13-11z M79 47l23-25'],
+ story:['#3dffd8','M80 29c-7-7-17-6-22-3v28c6-3 15-3 22 3 7-6 16-6 22-3V26c-5-3-15-4-22 3z M80 29v28'],
+ check:['#3dffa0','M80 18l20 8v14c0 12-9 19-20 23-11-4-20-11-20-23V26z M71 40l7 7 12-13'],
+ out:['#00e5ff','M80 20v27 M69 37l11 11 11-11 M62 50v9h36v-9']};
+function art(name){
+ const [c,d]=icons[name];
+ const t=document.createElement('template');
+ t.innerHTML=`<svg class="art" viewBox="0 0 160 80" aria-hidden="true"><rect width="160" height="80" fill="#0a1020"/><path d="M0 20h160M0 40h160M0 60h160M20 0v80M40 0v80M60 0v80M80 0v80M100 0v80M120 0v80M140 0v80" stroke="${c}" stroke-opacity=".12" fill="none"/><path d="M0 14h24l12 12h14 M160 66h-28l-12-12h-10" stroke="${c}" stroke-opacity=".6" fill="none"/><g fill="${c}"><circle cx="50" cy="26" r="2.5"/><circle cx="110" cy="54" r="2.5"/></g><circle cx="80" cy="40" r="30" fill="${c}" fill-opacity=".14"/><path d="${d}" fill="none" stroke="${c}" stroke-width="7" stroke-opacity=".25" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ return t.content.firstChild;
+}
+['film','mic','subs','script','news','poster'].forEach((n,i)=>document.querySelectorAll('nav a')[i].prepend(art(n)));
+const byTitle={'Theme':'theme','Google AI key':'key','Contact Me':'send','Story':'story','Narration':'mic','Character Dub':'mic','Subtitles':'subs','Script Writer':'script','News Banner':'news','Poster Maker':'poster','Fair use':'check','Export':'out'};
+document.querySelectorAll('section h2').forEach(h=>{const k=Object.keys(byTitle).find(t=>h.textContent.startsWith(t));if(k)h.prepend(art(byTitle[k]))});
+const sm=document.querySelector('summary');sm.textContent='Settings';sm.prepend(art('gear'));
+{const up=el('label',{htmlFor:'add',className:'upload',tabIndex:0},art('film'),el('strong',{textContent:'⬆ Video upload karein'}));
+ up.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('add').click()}};$('studio').prepend(up)}
+$('add').addEventListener('change',()=>{if(window.showClips)showClips()});
+$('music').onchange=e=>{const f=e.target.files[0];if(!f)return;stop();const a=new Audio(URL.createObjectURL(f));a.loop=true;music={a};$('mname').textContent=f.name;e.target.value=''};
+$('nomusic').onclick=()=>{stop();music=null;$('mname').textContent='No music yet.'};
+$('bvol').oninput=e=>musicGain&&(musicGain.gain.value=+e.target.value);
+$('credit').oninput=()=>{check();redraw()};
+document.querySelector('#extras h2').prepend(art('mic'));
+const total=()=>clips.reduce((s,c)=>s+len(c),0);
+function timeline(){$('tl').replaceChildren(...clips.map((c,i)=>{const d=el('div',{textContent:(i+1)+'. '+c.name});d.style.flex=len(c)+' 1 0';return d}),el('i',{}))}
+function paintBg(v,W,H){
+ const m=$('bgm').value;g.fillStyle=$('bgc').value;g.fillRect(0,0,W,H);
+ const src=m==='image'?photos.bgi:m==='blur'&&v.videoWidth?v:null;if(!src)return;
+ const sw=src.videoWidth||src.width,sh=src.videoHeight||src.height,s=Math.max(W/sw,H/sh);
+ if(m==='blur')g.filter='blur(24px) brightness(.6)';g.drawImage(src,(W-sw*s)/2,(H-sh*s)/2,sw*s,sh*s);g.filter='none';
+}
+const place=(p,W,H,w,h)=>[p.endsWith('l')?30:p.endsWith('r')?W-w-30:(W-w)/2, p.startsWith('t')?140:p.startsWith('b')?H-h-200:(H-h)/2];
+function extras(){
+ const k=$('lite').checked?2/3:1,W=cv.width/k,H=cv.height/k,all=total();
+ if($('fx').value==='vignette'){const r=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);r.addColorStop(0,'#0000');r.addColorStop(1,'#000c');g.fillStyle=r;g.fillRect(0,0,W,H)}
+ const o=photos.ovi;if(o){const w=W*$('ovs').value/100,h=w*o.height/o.width;g.drawImage(o,...place($('ovp').value,W,H,w,h),w,h)}
+ g.textBaseline='top';g.textAlign='left';
+ const st=$('st').value;if(st){const s=+$('sts').value;g.font=s+'px system-ui,sans-serif';g.fillStyle='#fff';g.fillText(st,...place($('stp').value,W,H,s,s))}
+ const tx=$('tx').value.trim();
+ if(tx&&T>=+$('txa').value&&(!+$('txb').value||T<+$('txb').value)){
+  drawText(tx,W,H);
+ }
+ if($('wv').value&&analyser){
+  const d=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(d);const n=40,step=(W-80)/n,y=H-170;
+  g.fillStyle=g.strokeStyle=$('wvc').value;g.lineWidth=4;
+  if($('wv').value==='bars')for(let i=0;i<n;i++){const h=4+d[i]/255*90;g.fillRect(40+i*step,y-h/2,step*.6,h)}
+  else{g.beginPath();for(let i=0;i<n;i++)g[i?'lineTo':'moveTo'](40+i*step,y-d[i]/255*90+45);g.stroke()}
+ }
+ const mq=$('mq').value.trim();
+ if(mq){g.font='32px system-ui,sans-serif';const w=g.measureText(mq).width,x=W-(T*$('mqs').value)%(W+w),y=$('mqp').value==='t'?0:H-56;g.fillStyle='#000a';g.fillRect(0,y,W,56);g.fillStyle='#fff';g.fillText(mq,x,y+12)}
+ const bar=$('pg').value;if(bar&&all){g.fillStyle=$('pgc').value;g.fillRect(0,bar==='t'?0:H-10,W*Math.min(T/all,1),10)}
+ const fw=+$('fw').value;if(fw){g.strokeStyle=$('fc').value;g.lineWidth=fw;g.strokeRect(fw/2,fw/2,W-fw,H-fw)}
+ g.textBaseline='alphabetic';
+ const head=$('tl').querySelector('i');if(head&&all)head.style.left=Math.min(T/all*100,99)+'%';
+}
+function draw(c){base(c);extras()}
+const panel=$('tools'), fields=[...panel.querySelectorAll('input:not([type=file]),select')];
+const ids=new Map(), idOf=c=>{if(!c.id){c.id=ids.size+1;ids.set(c.id,c)}return c.id};
+const snap=()=>JSON.stringify({f:fields.map(f=>f.value),c:clips.map(c=>[idOf(c),c.start,c.end,c.text]),k:(tracks||[]).map(t=>[idOf(t),t.at,t.end,t.from,t.x,t.y,t.size,t.vol,t.text])});
+let past=[snap()], future=[];
+const load=s=>{const d=JSON.parse(s);d.f.forEach((v,i)=>fields[i].value=v);clips=d.c.map(([id,start,end,text])=>Object.assign(ids.get(id),{start,end,text}));tracks=(d.k||[]).map(([id,at,end,from,x,y,size,vol,text])=>Object.assign(ids.get(id),{at,end,from,x,y,size,vol,text}));pauseTracks();render();showTracks();redraw();buttons()};
+const buttons=()=>{$('undo').disabled=past.length<2;$('redo').disabled=!future.length};
+const commit=()=>{const s=snap();if(s!==past[past.length-1]){past.push(s);future=[];buttons()}redraw()};
+$('undo').onclick=()=>{future.push(past.pop());load(past[past.length-1])};
+$('redo').onclick=()=>{const s=future.pop();past.push(s);load(s)};
+const presets={clean:{fx:'',fw:0,pg:'',wv:'',bgm:'color',bgc:'#000000'},cinema:{fx:'vignette',fw:0,pg:'b',pgc:'#e8b84a',wv:'',bgm:'blur'},neon:{fx:'saturate(1.5)',fw:12,fc:'#ff2e74',pg:'t',pgc:'#4ce0d2',wv:'bars',bgm:'blur'},retro:{fx:'sepia(.7)',fw:20,fc:'#e8b84a',pg:'b',pgc:'#e8b84a',wv:'line',bgm:'color',bgc:'#2a1c0c'}};
+fields.forEach(f=>{f.oninput=redraw;f.onchange=()=>{if(f.id==='tpl')for(const [k,v] of Object.entries(presets[f.value]||{}))$(k).value=v;commit()}});
+panel.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const open=b.getAttribute('aria-pressed')!=='true';panel.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',open&&x===b));panel.querySelectorAll('[data-panel]').forEach(x=>x.hidden=!(open&&x.dataset.panel===b.dataset.p))});
+for(const id of ['bgi','ovi']){
+ $(id).onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{photos[id]=i;if(id==='bgi'){$('bgm').value='image';commit()}redraw()};i.src=URL.createObjectURL(f);e.target.value=''};
+ panel.querySelector('[data-clear='+id+']').onclick=()=>{delete photos[id];redraw()};
+}
+$('gomusic').onclick=()=>{go(2);$('extras').scrollIntoView()};
+timeline();
+// arrange everything in the order it gets used
+const sec=id=>$(id).closest('section');
+const steps=[
+ ['film','Video','Movie clips add karein aur zaroorat ho to trim ya split karein.',[$('add').closest('label'),$('clips')]],
+ ['story','Recap','Style, bhasha aur awaaz chunein, phir Start dabayein.',[$('quick'),el('details',{},el('summary',{textContent:'Story khud likhni hai? (optional)'}),$('storybox')),$('writer')]],
+ ['mic','Awaaz','Narration, character dub aur music lagayein.',[sec('voice'),$('dubs'),$('extras')]],
+ ['subs','Text','Subtitles aur headline jodein.',[$('subs'),$('news')]],
+ ['theme','Edit','Template, effect, sticker, frame waghera lagayein.',[$('tools')]],
+ ['out','Export','Check karein, video export karein, poster banayein.',[sec('check'),sec('export'),$('poster')]]];
+const main=document.querySelector('main'), stepBar=el('div',{id:'steps'});
+document.querySelector('nav').remove();
+main.append(stepBar);
+let current=0;
+const boxes=steps.map(([icon,name,hint,items],i)=>{
+ stepBar.append(el('button',{onclick:()=>go(i)},art(icon),(i+1)+'. '+name));
+ const box=el('div',{className:'step'},el('p',{className:'hint',textContent:'Step '+(i+1)+': '+hint}),...items);
+ const nav=el('div',{className:'row'});
+ if(i)nav.append(el('button',{textContent:'← Peeche',onclick:()=>go(i-1)}));
+ if(i<steps.length-1)nav.append(el('button',{className:'go',textContent:'Aage →',onclick:()=>go(i+1)}));
+ box.append(nav);main.append(box);return box;
+});
+function go(i){
+ current=i;boxes.forEach((b,j)=>b.hidden=j!==i);
+ [...stepBar.children].forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+}
+const jump=i=>{go(i);stepBar.scrollIntoView()};
+boxes.forEach(b=>b.lastChild.querySelectorAll('button').forEach(btn=>{const f=btn.onclick;btn.onclick=()=>{f();stepBar.scrollIntoView()}}));
+go(0);
+window.showClips=()=>go(0);
+const names=[...$('lang').options].map(o=>o.value);
+$('uilang').append(el('option',{value:'',textContent:'Default'}),...names.map(n=>el('option',{value:n,textContent:n})));
+// remember the original wording of every fixed label
+const words=[], walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
+for(let n;(n=walker.nextNode());){const up=n.parentElement;if(!up.closest('#tfont,#clips,#lang,#uilang,#st,.how,h1,svg,a')&&/[A-Za-z]{2}/.test(n.data))words.push({get:n.data,set:v=>n.data=v})}
+document.querySelectorAll('.how li').forEach(n=>words.push({get:n.textContent,set:v=>n.textContent=v}));
+document.querySelectorAll('[placeholder]').forEach(n=>words.push({get:n.placeholder,set:v=>n.placeholder=v}));
+const tr={};
+['Set each End time after its Start time.','Exporting clip # of #','Previewing clip # of #','Video ready. Tap Save file.','Preview finished.','Stopped.','Saved.','Save cancelled.','Trim each clip, then preview.','Add a video to start.','Paste your Google API key first.','No speech found in the trimmed part.','# subtitle lines added. Check them.','Playing test voice.','Set as narration.','Translating...','No audio returned.','Stopped because the screen was left. Export again and keep it open.','No narration yet.','No music yet.'].forEach(m=>words.push({get:m,set:v=>tr[m]=v}));
+new MutationObserver(list=>{for(const {target:n} of list){if(n.nodeType!==1||n.children.length)continue;const t=n.textContent,nums=t.match(/\d+/g)||[],k=t.replace(/\d+/g,'#');let i=0;const v=tr[k]?.replace(/#/g,()=>nums[i++]??'');if(v&&v!==t)n.textContent=v}}).observe(document.querySelector('main'),{childList:true,subtree:true});
+const apply=list=>words.forEach((w,i)=>w.set(list?list[i]??w.get:w.get));
+async function setLanguage(name){
+ const note=t=>$('langnote').textContent=t;apply();note('');
+ document.documentElement.dir=['Urdu','Arabic','Persian','Hebrew','Pashto','Dari','Sindhi','Uyghur','Kashmiri','Dhivehi'].includes(name)?'rtl':'ltr';
+ try{localStorage.setItem('recapLang',name)}catch(e){}
+ if(!name)return;$('lang').value=name;
+ const id='recapUI2-'+name;
+ try{const saved=JSON.parse(localStorage.getItem(id));if(saved&&saved.length===words.length)return apply(saved)}catch(e){}
+ $('uilang').disabled=true;note('Translating...');
+ try{
+  const out=await askJson('Translate each string of this JSON array into '+name+' for a video editing app. The source is English or Hinglish. Keep emojis, arrows, numbers and product names. Reply with only a JSON array of the same length and order.\n'+JSON.stringify(words.map(w=>w.get)));
+  if(!Array.isArray(out)||out.length!==words.length)throw Error('Translation was incomplete. Try again.');
+  apply(out);note('');try{localStorage.setItem(id,JSON.stringify(out))}catch(e){}
+ }catch(e){note('Could not translate: '+e.message);$('uilang').value=''}
+ finally{$('uilang').disabled=false}
+}
+$('uilang').onchange=e=>setLanguage(e.target.value);
+try{const s=localStorage.getItem('recapLang');if(s){$('uilang').value=s;if(localStorage.getItem('recapUI2-'+s))setLanguage(s)}}catch(e){}
+$('vtest').onclick=()=>job($('vtest'),t=>$('ttsnote').textContent=t,async()=>{
+ const c=await gemini('gemini-3.8-flash-tts',[{text:'Hello, this is a voice test.'}],{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:$('vname2').value}}});
+ const d=c.content.parts.find(x=>x.inlineData)?.inlineData;if(!d)throw Error('No audio returned.');
+ new Audio(URL.createObjectURL(toWav(d.data,d.mimeType||'audio/wav'))).play();$('ttsnote').textContent='Playing test voice.';
+});
+
+// large files go through Google's Files API
+async function upload(file){
+ const key=$('key').value.trim();if(!key)throw Error('Paste your Google API key first.');
+ const type=file.type||'video/mp4',b='rc'+Date.now(),head={'x-goog-api-key':key},api='https://generativelanguage.googleapis.com/';
+ const res=await fetch(api+'upload/v1beta/files',{method:'POST',headers:{...head,'X-Goog-Upload-Protocol':'multipart','Content-Type':'multipart/related; boundary='+b},body:new Blob(['--'+b+'\r\nContent-Type: application/json\r\n\r\n{"file":{}}\r\n--'+b+'\r\nContent-Type: '+type+'\r\n\r\n',file,'\r\n--'+b+'--'])});
+ let f=(await res.json()).file;if(!res.ok||!f)throw Error('Upload failed ('+res.status+').');
+ for(let i=0;f.state==='PROCESSING'&&i<150;i++){await new Promise(r=>setTimeout(r,2000));f=await (await fetch(api+'v1beta/'+f.name,{headers:head})).json()}
+ if(f.state!=='ACTIVE')throw Error('Google could not process this file.');
+ return {fileData:{mimeType:type,fileUri:f.uri}};
+}
+// keep the original file behind every object URL, for saving
+const blobs=new Map(), mkUrl=URL.createObjectURL.bind(URL);
+URL.createObjectURL=b=>{const u=mkUrl(b);blobs.set(u,b);return u};
+const blobOf=m=>m&&blobs.get(m.src);
+function addClip(file,saved){
+ $('add').onchange({target:{files:[file]}});
+ const c=clips[clips.length-1],f=c.v.onloadedmetadata;Object.assign(c,saved);
+ c.v.onloadedmetadata=()=>{f();Object.assign(c,saved);c.v.currentTime=c.start+.05;render()};
+ return c;
+}
+function moveClip(a,b){if(a!==b&&clips[b]){clips.splice(b,0,...clips.splice(a,1));render()}}
+const render0=render, timeline0=timeline;
+timeline=()=>{timeline0();[...$('tl').querySelectorAll('div')].forEach((d,i)=>{d.dataset.i=i;d.style.touchAction='none';d.style.cursor='grab';
+ d.onpointerdown=e=>d.setPointerCapture(e.pointerId);
+ d.onpointerup=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('#tl div');if(t)moveClip(i,+t.dataset.i)}})};
+render=()=>{render0();[...$('clips').children].forEach((li,i)=>{const c=clips[i];li.append(el('button',{textContent:'✂ Split at video position',onclick:()=>{
+ const t=c.v.currentTime,end=c.end;if(t<c.start+.2||t>end-.2)return say('Video ko Start aur End ke beech rokein, phir Split dabayein.');
+ c.end=t;addClip(c.file,{start:t,end,text:''});moveClip(clips.length-1,i+1)}}))});
+ if(clips.every(c=>c.dur))setTimeout(commit)};
+document.querySelector('main').addEventListener('change',()=>setTimeout(commit));
+$('vsub').onclick=()=>job($('vsub'),say,async()=>{
+ const b=voice&&blobOf(voice.a);if(!b)throw Error('Pehle narration lagayein.');
+ const t=textOf(await gemini('gemini-3.8-flash',[await media(b),{text:'Transcribe the speech. Reply with only a JSON array of {"start":seconds,"end":seconds,"text":string}, short lines, original language.'}],{responseMimeType:'application/json'}));
+ $('srt').value=JSON.parse(t).map((q,i)=>(i+1)+'\n'+clock(q.start)+' --> '+clock(q.end)+'\n'+q.text).join('\n\n');parse();redraw();say('Subtitle timing narration se ban gayi.');
+});
+// export helpers
+const fmt=window.MediaRecorder&&MediaRecorder.isTypeSupported('video/mp4');
+$('fmt').textContent=(fmt?'Is device par MP4 banega.':'Is device par WebM banega. MP4 chahiye to Chrome ya Safari ke naye version mein kholein.')+('filter' in g?'':' Is browser mein kuch colour effects nahi chalenge.');
+// background: a worker timer keeps ticking when the screen is hidden
+let timer=null;const queue=[];
+try{timer=new Worker(mkUrl(new Blob(['onmessage=()=>setTimeout(()=>postMessage(0),33)'])));timer.onmessage=()=>queue.shift()?.()}catch(e){}
+function later(fn){if($('bg').checked&&timer){queue.push(fn);timer.postMessage(0)}else requestAnimationFrame(fn)}
+// if the phone pauses the video, pause the recording too, then carry on
+function hold(r,c){
+ const others=[music&&music.a,voice&&voice.a,...dubs.filter(d=>d.on).map(d=>d.a),...tracks.filter(t=>t.m&&t.m.live).map(t=>t.m)].filter(Boolean);
+ if(c.v.paused){if(r.rec&&r.rec.state==='recording')r.rec.pause();others.forEach(a=>a.pause());r.held=true;c.v.play().catch(()=>{})}
+ else if(r.held){r.held=false;if(r.rec&&r.rec.state==='paused')r.rec.resume();others.forEach(a=>{if(!a.ended)a.play().catch(()=>{})})}
+}
+async function exportNow(){
+ let lock;const p=start(true);try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
+ await p;lock?.release();
+ if(out&&$('bg').checked&&window.Notification&&Notification.permission==='granted')try{new Notification('SunoReels',{body:'Video ready hai.'})}catch(e){}
+}
+let asked=false;
+$('export').onclick=()=>{if(!$('bg').checked&&!asked){$('ask').hidden=false;return}exportNow()};
+const answer=yes=>{asked=true;$('ask').hidden=true;$('bg').checked=yes;if(yes)try{Notification.requestPermission()}catch(e){}exportNow()};
+$('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);
+$('bg').onchange=()=>{if($('bg').checked)try{Notification.requestPermission()}catch(e){}};
+// project save
+let db, ready=false, last='';
+const inputs=()=>[...document.querySelectorAll('input[id],select[id],textarea[id]')].filter(n=>!['file','password'].includes(n.type)&&!['uilang','keep','auto_save'].includes(n.id));
+const idb=(mode,fn)=>new Promise((ok,no)=>{const r=fn(db.transaction('s',mode).objectStore('s'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+function collect(){return {fields:inputs().map(n=>[n.id,n.type==='checkbox'?n.checked:n.value]),
+ clips:clips.map(c=>({file:c.file,start:c.start,end:c.end,text:c.text})),
+ voice:voice&&blobOf(voice.a),music:music&&blobOf(music.a),dubs:dubs.map(d=>({name:d.name,at:d.at,rate:d.rate,end:d.end,auto:d.auto,file:blobOf(d.a)})),
+ tracks:tracks.map(({m,node,gain,...t})=>t),photos:Object.entries(photos).map(([k,i])=>[k,blobOf(i)]),poster:photo&&blobOf(photo),key:$('keep').checked?$('key').value:'',keep:$('keep').checked,auto:$('auto_save').checked}}
+async function save(){
+ if(!ready||run||clips.some(c=>!c.dur))return;
+ const d=collect(),sig=JSON.stringify(d,(k,v)=>v instanceof Blob?[v.size,v.name,v.lastModified]:v);if(sig===last)return;
+ try{
+  if(!d.auto){const old=await idb('readonly',s=>s.get('p'))||{};await idb('readwrite',s=>s.put({...old,key:d.key,keep:d.keep,auto:false},'p'))}
+  else await idb('readwrite',s=>s.put(d,'p'));
+  last=sig;$('pnote').textContent=d.auto?'Project save ho gaya.':'Auto save band hai.';
+ }catch(e){$('pnote').textContent='Save nahi hua: phone mein jagah kam ho sakti hai.'}
+}
+function restore(d){
+ $('keep').checked=!!d.keep;$('auto_save').checked=d.auto!==false;if(d.key)$('key').value=d.key;
+ for(const [id,v] of d.fields||[]){const n=$(id);if(n)n[n.type==='checkbox'?'checked':'value']=v}
+ size();
+ (d.clips||[]).forEach(c=>addClip(c.file,{start:c.start,end:c.end,text:c.text}));
+ const au=b=>({a:new Audio(URL.createObjectURL(b))});
+ if(d.voice){voice=au(d.voice);$('vname').textContent='Saved narration';voice.a.onloadedmetadata=check}
+ if(d.music){music=au(d.music);music.a.loop=true;$('mname').textContent='Saved music'}
+ dubs=(d.dubs||[]).map(x=>({name:x.name,at:x.at,rate:x.rate,end:x.end,auto:x.auto,...au(x.file)}));showMode();showDubs();
+ const img=(b,done)=>{if(!b)return;const i=new Image();i.onload=()=>done(i);i.src=URL.createObjectURL(b)};
+ (d.photos||[]).forEach(([k,b])=>img(b,i=>{photos[k]=i;redraw()}));img(d.poster,i=>{photo=i;poster()});
+ tracks=[];(d.tracks||[]).forEach(t=>addTrack(t));
+ parse();check();redraw();
+}
+(()=>{try{const q=indexedDB.open('recapcut',1);
+ q.onupgradeneeded=()=>q.result.createObjectStore('s');
+ q.onerror=()=>$('pnote').textContent='Is browser mein project save nahi ho sakta.';
+ q.onsuccess=async()=>{db=q.result;try{const d=await idb('readonly',s=>s.get('p'));if(d)restore(d);ready=true;setInterval(save,4000)}catch(e){$('pnote').textContent='Saved project khul nahi paya.'}};
+}catch(e){$('pnote').textContent='Is browser mein project save nahi ho sakta.'}})();
+document.addEventListener('visibilitychange',save);
+$('wipe').onclick=async()=>{if($('wipe').dataset.sure){ready=false;await forget();await idb('readwrite',s=>s.delete('p'));location.reload()}else{$('wipe').dataset.sure=1;$('wipe').textContent='Pakka? Dobara dabayein'}};
+
+// one tap: transcribe, translate, write the script, make the voice
+$('autolang').innerHTML=$('lang').innerHTML;$('autolang').value=$('lang').value;
+$('autovoice').innerHTML=$('vname2').innerHTML;$('autovoice').value=$('vname2').value;
+const stopped=t=>qnote(t+' Start dobara dabayein, kaam wahin se aage chalega.'), qnote=t=>$('qnote').textContent=t, toSrt=l=>l.map((q,i)=>(i+1)+'\n'+clock(q.a)+' --> '+clock(q.b)+'\n'+q.t).join('\n\n');
+const askParts=async parts=>JSON.parse(textOf(await gemini('gemini-3.8-flash',parts,{responseMimeType:'application/json'})));
+async function voiceUp(){
+ qnote('Awaaz ban rahi hai...');$('vname2').value=$('autovoice').value;await makeVoice();$('asnar').click();
+ $('vrate').value=Math.min(1.25,Math.max(.85,await seconds(wav)/clips.reduce((t,c)=>t+len(c),0))).toFixed(2);
+ if($('submode').value==='voice'){
+  qnote('Subtitle timing ban rahi hai...');
+  const l=await askParts([await media(wav),{text:'Transcribe the speech. Reply with only a JSON array of {"start":seconds,"end":seconds,"text":string}, short lines, original language.'}]);
+  const k=+$('vrate').value||1;$('srt').value=toSrt(l.map(q=>({a:q.start/k,b:q.end/k,t:q.text})));parse();redraw();
+ }
+}
+$('quickgo').onclick=()=>job($('quickgo'),stopped,async()=>{
+ if(!clips.length)throw Error('Pehle video add karein.');
+ if(clips.some(c=>!c.dur))throw Error('Video load ho rahi hai, thodi der mein Start dabayein.');
+ if($('full').checked){clips.forEach(c=>{c.start=0;c.end=c.dur});render()}
+ const lang=$('lang').value=$('autolang').value, script=[],subs=[],log=[];let offset=0,n=0;
+ qnote('Transcribe, translation और script बन रही है...');
+ const results=await pool(clips,3,(c,k)=>media(c.file).then(async m=>askParts([m,{text:'Use only seconds '+c.start.toFixed(1)+' to '+c.end.toFixed(1)+' of this video. Reply with only JSON {"lines":[{"start":seconds,"end":seconds,"original":string,"translated":string,"gender":"male"|"female"}],"narration":string}. "lines" is the speech, translated into '+lang+'. "narration" is a narrator recap with some analysis in '+lang+', in your own words without quoting dialogue, about '+Math.max(8,Math.round(len(c)*2.2))+' words. This is one non-stop story told over '+clips.length+' videos in a row: tell events continuously, with no greeting, pause or ending except in the last video.'+' This is part '+(k+1)+'.'+($('story').value.trim()?' Story for context: '+$('story').value.trim():'')}])));
+ for(const [k,c] of clips.entries()){
+  const r=results[k];
+  script.push(r.narration);
+  for(const q of r.lines||[])if(q.end>c.start&&q.start<c.end){subs.push({a:offset+Math.max(q.start,c.start)-c.start,b:offset+Math.min(q.end,c.end)-c.start,t:q.translated,g:q.gender});log.push(q.original+'\n→ '+q.translated)}
+  offset+=len(c);
+ }
+ dubs=dubs.filter(d=>!d.auto);showDubs();
+ if($('mode').value==='dub'){lines=subs;$('trans').value=log.join('\n\n');$('srt').value=toSrt(subs);parse();await makeDubs();return}
+ if(script.length>1){qnote('Story जोड़ी जा रही है...');try{const one=await askParts([{text:'Join these consecutive parts into one non-stop narration in '+lang+', same length, no repeated greetings or endings. Reply with only JSON {"story":string}.\n\n'+script.join('\n\n')}]);script.splice(0,script.length,one.story)}catch(e){}}
+ $('script').value=script.join('\n\n');$('trans').value=log.join('\n\n')||'Koi dialogue nahi mila.';
+ if($('submode').value==='movie'){$('srt').value=toSrt(subs);parse()}
+ await voiceUp();
+ const long=await seconds(wav);
+ qnote('Tayyar hai. Play se dekhein, phir Export karein.'+(long>offset+1?' Awaaz video se '+Math.round(long-offset)+' second lambi hai, aakhir mein kat sakti hai.':''));
+});
+let lines=[];
+for(const [id,from] of [['qm','vm'],['qf','vf']]){$(id).innerHTML=$(from).innerHTML;$(id).value=$(from).value}
+function showMode(){const d=$('mode').value==='dub';$('two').hidden=!d;$('one').hidden=d}
+$('mode').onchange=showMode;
+async function speak(text,name){
+ for(let i=0;;i++)try{
+  const c=await gemini('gemini-3.8-flash-tts',[{text}],{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:name}}});
+  const d=c.content.parts.find(x=>x.inlineData)?.inlineData;if(!d)throw Error('No audio returned.');return toWav(d.data,d.mimeType||'audio/wav');
+ }catch(e){if(i>2||!/quota|rate|429/i.test(e.message))throw e;qnote('Google ki limit, 30 second ruk rahe hain...');await new Promise(r=>setTimeout(r,30000))}
+}
+async function makeDubs(){
+ if(!lines.length)throw Error('Video mein koi dialogue nahi mila.');
+ voice=null;$('vname').textContent='No narration yet.';dubs=dubs.filter(d=>!d.auto);
+ let n=0;
+ const fatal=/quota|rate|429|key|permission|billing|fetch|network|500|503|overload|unavailable/i, bad=[];
+ const sounds=await pool(lines,3,async l=>{
+  for(let tries=0;;tries++)try{const b=await speak(l.t,$(l.g==='female'?'qf':'qm').value);qnote('आवाज़ '+(++n)+' / '+lines.length+'...');return b}
+  catch(e){if(fatal.test(e.message))throw e;if(tries){bad.push(l.a);return null}}
+ });
+ if(bad.length>Math.max(3,lines.length*.2))throw Error('बहुत सारी lines फेल हुईं, इसलिए वीडियो नहीं काटा।');
+ for(const [j,l] of lines.entries()){
+  const b=sounds[j];if(!b)continue;
+  const next=lines[j+1], slot=Math.max(.4,Math.min(l.b,next?next.a:l.b)-l.a);
+  dubs.push({auto:true,name:(l.g||'male')+': '+l.t,at:+l.a.toFixed(2),end:l.a+slot,rate:Math.min(2.5,Math.max(.8,await seconds(b)/slot)),a:new Audio(URL.createObjectURL(b))});
+ }
+ showDubs();
+ if(bad.length){cutParts(bad);qnote(bad.length+' जगह आवाज़ नहीं बनी, वहाँ का 10 सेकंड हटा दिया। वापस लाने के लिए Undo दबाकर Start फिर दबाएँ।');return}
+ qnote('Dub tayyar hai. Play se dekhein, phir Export karein.');
+}
+$('qm').onchange=$('qf').onchange=()=>{if(lines.length&&!$('quickgo').disabled)job($('quickgo'),stopped,makeDubs)};
+$('autovoice').onchange=()=>{$('vname2').value=$('autovoice').value;if($('script').value.trim()&&!$('quickgo').disabled)job($('quickgo'),stopped,async()=>{await voiceUp();qnote('Nayi awaaz lag gayi.')})};
+
+// resume: every finished AI answer is kept, so a second run skips it
+const mem=new Map();let cdb=null;
+try{const q=indexedDB.open('recapcut-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>cdb=q.result}catch(e){}
+const cache=(mode,fn)=>new Promise(ok=>{try{const r=fn(cdb.transaction('c',mode).objectStore('c'));r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch(e){ok()}});
+const hash=bytes=>{let a=2166136261,b=5381;for(const x of bytes){a=Math.imul(a^x,16777619);b=Math.imul(b,33)^x}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+async function print(f){
+ const n=65536,bits=f.size>3*n?[f.slice(0,n),f.slice(f.size/2,f.size/2+n),f.slice(-n)]:[f];
+ return f.size+':'+hash(new Uint8Array(await new Blob(bits).arrayBuffer()));
+}
+// files are only read or uploaded when an answer is not already saved
+const media0=media, gemini0=gemini;
+media=async file=>({lazy:file});
+gemini=async(model,parts,config)=>{
+ const tag=await Promise.all(parts.map(x=>x.lazy?print(x.lazy):x));
+ const id=hash(new TextEncoder().encode(JSON.stringify([model,tag,config])));
+ const old=mem.get(id)||await cache('readonly',s=>s.get(id));if(old)return old;
+ const c=await patient(model,await Promise.all(parts.map(x=>x.lazy?media0(x.lazy):x)),config);
+ let good=!c.finishReason||c.finishReason==='STOP';
+ if(good&&config?.responseMimeType)try{JSON.parse(textOf(c))}catch(e){good=false}
+ if(good){mem.set(id,c);await cache('readwrite',s=>s.put(c,id))}
+ return c;
+};
+const forget=async()=>{mem.clear();await cache('readwrite',s=>s.clear())};
+$('fresh').onclick=async()=>{await forget();qnote('Saved AI results mit gaye. Ab sab naya banega.')};
+
+// text models and fonts
+const face=()=>'"'+$('tfont').value+'",system-ui,sans-serif';
+function drawText(tx,W,H){
+ const size=+$('txs').value,col=$('txc').value,m=$('tstyle').value,max=W-60;
+ g.save();g.font='bold '+size+'px '+($('tfont').value==='system-ui'?'system-ui,sans-serif':face());g.lineJoin='round';
+ const w=Math.min(g.measureText(tx).width,max),[x,y]=place($('txp').value,W,H,w,size),p=size*.25;
+ const fill=(c,dx=0,dy=0)=>{g.fillStyle=c;g.fillText(tx,x+dx,y+dy,max)};
+ const line=(c,n,dx=0,dy=0)=>{g.strokeStyle=c;g.lineWidth=n;g.strokeText(tx,x+dx,y+dy,max)};
+ const back=(c,r=0,top=-p,h=size+2*p)=>{g.fillStyle=c;g.beginPath();if(r&&g.roundRect)g.roundRect(x-p,y+top,w+2*p,h,r);else g.rect(x-p,y+top,w+2*p,h);g.fill()};
+ if(m==='plain')fill(col);
+ else if(m==='shadow'){g.shadowColor='#000c';g.shadowBlur=size/6;g.shadowOffsetX=g.shadowOffsetY=size/12;fill(col)}
+ else if(m==='neon'){g.shadowColor=col;g.shadowBlur=size/2;fill(col);fill(col);g.shadowBlur=0;line('#fff',2)}
+ else if(m==='box'){back('#000c');fill(col)}
+ else if(m==='pill'){back(col,size);fill('#000')}
+ else if(m==='mark'){back('#ffe600',0,size*.45,size*.65);line('#fff',size/8);fill('#000')}
+ else if(m==='3d'){for(let d=8;d>0;d--)fill('#222',d*size/90,d*size/90);fill(col)}
+ else if(m==='grad'){const r=g.createLinearGradient(0,y,0,y+size);r.addColorStop(0,col);r.addColorStop(1,'#ff2e74');line('#000',size/8);fill(r)}
+ else if(m==='hollow')line(col,size/18);
+ else if(m==='double'){line('#000',size/3);line('#fff',size/6);fill(col)}
+ else if(m==='news'){back('#c8102e');g.fillStyle='#fff';g.fillRect(x-p,y+size+p,w+2*p,size/10);fill('#fff')}
+ else if(m==='retro'){fill('#00c2c7',size/10,size/10);fill('#ff2e74',size/20,size/20);fill(col)}
+ else if(m==='under'){line('#000',size/8);fill(col);g.fillStyle=col;g.fillRect(x,y+size*1.15,w,size/10)}
+ else{line('#000',size/7);fill(col)}
+ g.restore();
+}
+// other canvas text can use the chosen font too
+const proto=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+Object.defineProperty(g,'font',{get(){return proto.get.call(g)},set(v){proto.set.call(g,$('subfont').checked&&$('tfont').value!=='system-ui'?v.replace(/(px\s+).*/,'$1'+face()):v)}});
+// download the chosen font before drawing with it
+const loadFont=()=>{if(document.fonts)document.fonts.load('bold 40px '+face(),$('tx').value||'Abc').then(redraw,()=>{})};
+$('tfont').addEventListener('change',loadFont);$('tx').addEventListener('input',loadFont);
+['tstyle','tfont','subfont','txc'].forEach(id=>$(id).addEventListener('input',()=>redraw()));
+setTimeout(loadFont,1500);
+
+// run a few AI requests at once, keeping the order
+async function pool(list,n,fn){const out=[];let next=0;await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{while(next<list.length){const i=next++;out[i]=await fn(list[i],i)}}));return out}
+// extra tracks
+var tracks=[];
+function addTrack(t){
+ delete t.id;delete t.gain;
+ if(t.file){const kind=t.kind=t.file.type.split('/')[0];const m=document.createElement(kind==='image'?'img':kind);m.playsInline=true;m.preload='auto';m.onloadeddata=m.onload=()=>redraw();m.src=URL.createObjectURL(t.file);t.m=kind==='image'?null:m;t.img=undefined;Object.defineProperty(t,'pic',{value:kind==='audio'?null:m,configurable:true})}
+ tracks.push(t);showTracks();
+}
+const newTrack=(extra)=>({at:0,end:10,size:40,x:50,y:20,vol:1,...extra});
+$('addtrack').onchange=e=>{for(const file of e.target.files)addTrack(newTrack({file,from:0}));e.target.value='';commit()};
+$('addtext').onclick=()=>{addTrack(newTrack({kind:'text',text:'Text',from:0}));commit()};
+function showTracks(){
+ const span=Math.max(total(),1,...tracks.map(t=>t.end));
+ $('tracks').replaceChildren(...tracks.map((t,i)=>{
+  const lane=el('div'),bar=el('div');lane.style.cssText='position:relative;height:30px;border:1px solid var(--line);border-radius:6px;touch-action:none';
+  const paint=()=>bar.style.cssText='position:absolute;top:2px;bottom:2px;border-radius:5px;background:var(--fg);opacity:.6;cursor:grab;border-left:8px solid #ff8a3d;border-right:8px solid #ff8a3d;box-sizing:border-box;min-width:24px;left:'+t.at/span*100+'%;width:'+(t.end-t.at)/span*100+'%';paint();lane.append(bar);
+  let d=null;
+  bar.onpointerdown=e=>{stop();bar.setPointerCapture(e.pointerId);const r=bar.getBoundingClientRect();d={x:e.clientX,at:t.at,end:t.end,from:t.from||0,mode:e.clientX-r.left<16?'l':r.right-e.clientX<16?'r':'m'}};
+  bar.onpointermove=e=>{if(!d)return;const dt=Math.round((e.clientX-d.x)/lane.clientWidth*span*10)/10;
+   if(d.mode==='r')t.end=Math.max(t.at+.2,d.end+dt);
+   else if(d.mode==='l'){const media=t.kind==='video'||t.kind==='audio';t.at=Math.min(t.end-.2,Math.max(0,media?d.at-d.from:0,d.at+dt));t.from=media?d.from+t.at-d.at:0}
+   else{t.at=Math.max(0,d.at+dt);t.end=t.at+d.end-d.at}
+   paint();redraw()};
+  bar.onpointerup=bar.onpointercancel=()=>{if(d){d=null;showTracks();commit()}};
+  const num=(k,label)=>{const n=el('input',{type:'number',step:.1,min:0,value:+(t[k]||0).toFixed(1)});n.onchange=()=>{t[k]=+n.value||0;showTracks();redraw()};return el('label',{},label+' ',n)};
+  const row=el('div',{className:'row'},num('at','Start (s)'),num('end','End (s)'));
+  if(t.kind!=='audio')row.append(num('x','Left %'),num('y','Top %'),num('size','Size %'));
+  if(t.kind==='audio'||t.kind==='video')row.append(num('vol','Volume 0-1'));
+  if(t.kind==='text'){const n=el('input',{type:'text',value:t.text});n.oninput=()=>{t.text=n.value;redraw()};row.append(n)}
+  const cut=el('input',{type:'number',step:.1,value:((t.at+t.end)/2).toFixed(1)});
+  row.append(el('label',{},'Split at (s) ',cut),el('button',{textContent:'✂ Split',onclick:()=>{const at=+cut.value,end=t.end;if(!(at>t.at&&at<end))return say('Split का समय Start और End के बीच रखें।');
+    stop();t.end=at;addTrack({...t,id:0,gain:null,m:null,at,end,from:(t.from||0)+at-t.at});commit()}}),
+   el('button',{textContent:'Remove',onclick:()=>{stop();tracks.splice(i,1);showTracks();redraw();commit()}}));
+  return el('div',{},el('p',{textContent:'Track '+(i+1)+': '+(t.file?t.file.name:'Text')}),lane,row);
+ }));
+}
+function pauseTracks(){tracks.forEach(t=>{if(t.m){t.m.live=false;t.m.pause()}})}
+const draw0=draw, audio0=audio, stop0=stop;
+stop=()=>{const was=run;stop0();if(was)pauseTracks()};
+audio=()=>{audio0();for(const t of tracks)if(t.m){if(!t.m.gain){const src=ac.createMediaElementSource(t.m);t.m.gain=ac.createGain();src.connect(t.m.gain);t.m.gain.connect(voiceGain)}}};
+draw=c=>{draw0(c);const W=cv.width,H=cv.height;g.save();g.setTransform(1,0,0,1,0,0);
+ for(const t of tracks){
+  const on=T>=t.at&&T<t.end, m=t.m;
+  if(m){if(m.gain)m.gain.gain.value=Math.min(1,t.vol);
+   if(run&&on&&!m.live&&(t.from||0)+T-t.at<(m.duration||1e9)){m.live=true;m.muted=false;m.currentTime=(t.from||0)+T-t.at;m.play().catch(()=>{})}
+   else if(run&&!on&&m.live){m.live=false;m.pause()}}
+  if(!on)continue;
+  const x=W*t.x/100,y=H*t.y/100,w=W*t.size/100;
+  if(t.kind==='text'){g.font='bold '+Math.round(w/6)+'px system-ui,sans-serif';g.textBaseline='top';g.lineWidth=w/50;g.strokeStyle='#000';g.fillStyle='#fff';g.strokeText(t.text,x,y);g.fillText(t.text,x,y)}
+  else if(t.pic){const pw=t.pic.videoWidth||t.pic.naturalWidth,ph=t.pic.videoHeight||t.pic.naturalHeight;if(pw)g.drawImage(t.pic,x,y,w,w*ph/pw)}
+ }
+ g.restore();
+};
+
+// remove 10 seconds around each failed line, then move later voices and subtitles up
+function cutParts(times){
+ const cuts=[];for(const a of [...times].sort((x,y)=>x-y)){const p=cuts[cuts.length-1];if(p&&a<=p[1])p[1]=Math.max(p[1],a+10);else cuts.push([a,a+10])}
+ stop();parse();
+ for(const [a,b] of cuts.reverse()){
+  let offset=0;
+  for(const c of [...clips]){
+   const L=len(c),x=Math.max(0,a-offset),y=Math.min(L,b-offset);offset+=L;if(y<=x)continue;
+   const from=c.start+x,to=c.start+y,end=c.end,i=clips.indexOf(c),left=x>.1,right=end-to>.1;
+   if(right){const n=addClip(c.file,{start:to,end,text:left?'':c.text});clips.pop();clips.splice(i+1,0,n)}
+   if(left)c.end=from;else clips.splice(i,1);
+  }
+  const d=b-a, inside=t=>t>=a&&t<b;
+  dubs=dubs.filter(q=>!inside(q.at));for(const q of dubs)if(q.at>=b){q.at-=d;if(q.end)q.end-=d}
+  cues=cues.filter(q=>!inside(q.a));for(const q of cues)if(q.a>=b){q.a-=d;q.b-=d}
+ }
+ $('srt').value=cues.map((q,i)=>(i+1)+'\n'+clock(q.a)+' --> '+clock(q.b)+'\n'+q.t).join('\n\n');parse();showDubs();render();redraw();
+}
+
+// Google login: paste your OAuth Client ID between the quotes. Works only on an https website.
+const CLIENT_ID='';
+function showUser(){let n='';try{n=localStorage.getItem('srUser')||''}catch(e){}
+ $('who').textContent=n?'Login: '+n:!CLIENT_ID?'Login अभी set नहीं है (Client ID चाहिए)।':location.protocol!=='https:'?'Login सिर्फ़ https website पर चलता है।':'Google से login करें (वैकल्पिक)।';
+ $('logout').hidden=!n;$('gbtn').hidden=!!n}
+$('logout').onclick=()=>{try{localStorage.removeItem('srUser')}catch(e){}window.google?.accounts.id.disableAutoSelect();showUser()};
+if(CLIENT_ID&&location.protocol==='https:')document.head.append(el('script',{src:'https://accounts.google.com/gsi/client',onload:()=>{
+ google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{const b=atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'));const u=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));try{localStorage.setItem('srUser',u.name)}catch(e){}showUser()}});
+ google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large'})}}));
+showUser();
+
+// Google busy (high demand): wait and try again by itself
+async function patient(model,parts,config){
+ const waits=[10,20,40,60];
+ for(let i=0;;i++)try{return await gemini0(model,parts,config)}
+ catch(e){
+  if(i>=waits.length||!/high demand|overload|unavailable|try again later|503/i.test(e.message))throw e;
+  const note='Google server busy hai. '+waits[i]+' second mein apne aap dobara koshish ('+(i+1)+'/'+waits.length+')...';
+  $('qnote').textContent=note;say(note);
+  await new Promise(r=>setTimeout(r,waits[i]*1000));
+ }
+}
+
+// progress for Start and Export
+let pct=0, began=0;
+const pool0=pool;
+pool=(list,n,fn)=>{
+ const voices=list===lines, from=voices?50:5, to=voices?95:45;let done=0;pct=Math.max(pct,from);
+ return pool0(list,n,async(x,i)=>{const r=await fn(x,i);pct=from+(to-from)*++done/list.length;return r});
+};
+new MutationObserver(()=>{const t=$('qnote').textContent;
+ const step=/Story जोड़ी/.test(t)?48:/Awaaz ban rahi/.test(t)?55:/Subtitle timing/.test(t)?85:/Tayyar|तैयार है|हटा दिया/.test(t)?100:0;
+ if(step)pct=Math.max(pct,step)}).observe($('qnote'),{childList:true});
+setInterval(()=>{
+ const busy=$('quickgo').disabled;
+ if(busy&&!began){began=Date.now();pct=2;$('prog').hidden=false}
+ if(began){
+  const sec=Math.round((Date.now()-began)/1000);
+  if(!busy){began=0;if(/^Failed/.test($('qnote').textContent)){$('ptext').textContent='Ruk gaya: '+Math.round(pct)+'%';return}pct=100}
+  $('pbar').value=pct;$('ptext').textContent=Math.round(pct)+'% · '+sec+' second';
+ }
+ const all=run?total():0;
+ $('xprog').hidden=!all;
+ if(all){const x=Math.min(100,Math.round(T/all*100));$('xbar').value=x;$('xtext').textContent=x+'%'}
+},500);
+
+// one bar at the top for any work in progress
+const work={ai:0,upload:0,since:0};
+const tracked=(fn,key)=>async(...a)=>{work[key]++;try{return await fn(...a)}finally{work[key]--}};
+gemini=tracked(gemini,'ai');upload=tracked(upload,'upload');
+const top1=el('div',{hidden:true}),topText=el('div'),topBar=el('progress',{max:100});
+top1.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;background:#000d;color:#fff;font:14px/1.4 system-ui,sans-serif;pointer-events:none';
+topBar.style.cssText='width:100%;height:10px';top1.append(topText,topBar);document.body.append(top1);
+setInterval(()=>{
+ const loading=clips.filter(c=>!c.dur).length;
+ let text='',p=null;
+ if(run&&total()){p=Math.min(100,T/total()*100);text='Video chal rahi hai'}
+ else if(work.upload)text='File upload ho rahi hai';
+ else if($('quickgo').disabled){p=pct;text=$('qnote').textContent||'Kaam chal raha hai'}
+ else if(work.ai)text='AI kaam kar rahi hai';
+ else if(loading)text='Video load ho rahi hai';
+ top1.hidden=!text;
+ if(!text){work.since=0;return}
+ work.since=work.since||Date.now();
+ if(p===null)topBar.removeAttribute('value');else topBar.value=p;
+ topText.textContent=text.slice(0,70)+(p===null?'':' · '+Math.round(p)+'%')+' · '+Math.round((Date.now()-work.since)/1000)+' second';
+},400);
+
+// easy mode: only Video, Recap and Export
+let easy=true;try{easy=localStorage.getItem('srEasy')!=='0'}catch(e){}
+const go0=go, extra=[2,3,4];
+go=i=>go0(easy&&extra.includes(i)?(i>current?5:1):i);
+const easyBtn=el('button',{className:'go'});easyBtn.style.cssText='width:100%;margin:8px 0';
+stepBar.before(easyBtn);
+function setEasy(on){
+ easy=on;try{localStorage.setItem('srEasy',on?'1':'0')}catch(e){}
+ easyBtn.textContent=on?'Easy mode: ON · Saare options dikhayein':'Easy mode on karein';
+ extra.forEach(i=>stepBar.children[i].style.display=on?'none':'');
+ [$('submode').closest('label'),$('full').closest('label'),$('fresh'),$('trans').closest('details'),$('storybox').closest('details'),$('writer'),$('tl')].forEach(n=>{if(n)n.style.display=on?'none':''});
+ go(current);
+}
+easyBtn.onclick=()=>setEasy(!easy);
+setEasy(easy);
+
+// player under the video: play, pause, stop and a timeline
+let pos=0, playing=false, shot=0;
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const bPlay=el('button',{textContent:'▶ Play'}), bPause=el('button',{textContent:'⏸ Pause'}), bStop=el('button',{textContent:'⏹ Stop'});
+const seekBar=el('input',{type:'range',id:'seekbar',min:0,max:1,step:.1,value:0}), clockText=el('span');
+const player=el('div'), btns=el('div',{className:'row'},bPlay,bPause,bStop,clockText);
+seekBar.style.width='100%';player.style.margin='6px 0';player.append(seekBar,btns);cv.after(player);
+async function showAt(t){
+ const mine=++shot;let done=0;
+ for(const c of clips){if(!c.dur)return;if(t<done+len(c)||c===clips[clips.length-1]){
+  await seek(c.v,c.start+Math.min(len(c),Math.max(0,t-done)));if(mine!==shot||run)return;T=t;draw(c);return}done+=len(c)}
+}
+bPlay.onclick=()=>{if(run||!clips.length)return;if(pos>=total()-.3)pos=0;shot++;playing=true;start(false,pos)};
+bPause.onclick=()=>{if(!run)return;const at=T;stop();playing=false;pos=at;showAt(at)};
+bStop.onclick=()=>{stop();playing=false;pos=0;showAt(0)};
+seekBar.oninput=()=>{stop();playing=false;pos=+seekBar.value;showAt(pos)};
+setInterval(()=>{
+ const all=total()||0, exporting=run&&run.rec;
+ seekBar.max=all||1;
+ if(run){pos=T;playing=true}else if(playing){playing=false;if(pos>=all-.6)pos=0}
+ seekBar.value=pos;clockText.textContent=mmss(pos)+' / '+mmss(all);
+ bPlay.disabled=!!run||!all;bPause.disabled=!run||!!exporting;bStop.disabled=!!exporting;seekBar.disabled=!!exporting||!all;
+},200);
+</script>
